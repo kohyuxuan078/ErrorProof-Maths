@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexMaths Tracker — A-Level Maths & TMUA Analytics</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-indigo-500/30">
+
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/70 backdrop-blur-xl z-30">
+      <!-- Brand -->
+      <div class="px-6 py-5 flex items-center gap-3 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white font-extrabold text-lg">
+          ∑
+        </div>
+        <div>
+          <div class="font-bold text-base tracking-tight leading-none">ApexMaths</div>
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">A-Level & TMUA Tracker</div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3 py-5 space-y-1.5" id="desktopNav">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          Dashboard
+        </button>
+        <button data-tab="papers" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Paper Log
+        </button>
+        <button data-tab="mistakes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Mistake Vault
+        </button>
+        <button data-tab="prompts" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          AI Prompt Lab
+        </button>
+      </nav>
+
+      <!-- Bottom Utilities -->
+      <div class="p-4 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2">
+        <div class="flex items-center justify-between px-2 py-1">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Appearance</span>
+          <button id="themeToggleDesktop" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5">
+            <span class="theme-label">Light</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <button onclick="exportData()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            Export JSON
+          </button>
+          <button onclick="document.getElementById('importFile').click()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            Import JSON
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="resetSampleData()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors">
+            Reset Sample
+          </button>
+          <button onclick="openConfirmClear()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">
+            Clear All
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Hidden File Input for JSON Import -->
+    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
+
+    <!-- Main Content Area -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen">
+
+      <!-- Mobile Header & Tabs -->
+      <header class="lg:hidden sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800">
+        <div class="px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white font-extrabold text-sm">
+              ∑
+            </div>
+            <span class="font-bold text-sm tracking-tight">ApexMaths</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportData()" class="px-2 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700">Export</button>
+            <button id="themeToggleMobile" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800">
+              <span class="theme-label">Light</span>
+            </button>
+          </div>
+        </div>
+        <div class="px-2 pb-2 flex gap-1 overflow-x-auto" id="mobileNav">
+          <button data-tab="dashboard" class="nav-btn-m flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-medium transition-all">Dashboard</button>
+          <button data-tab="papers" class="nav-btn-m flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-medium transition-all">Paper Log</button>
+          <button data-tab="mistakes" class="nav-btn-m flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-medium transition-all">Mistakes</button>
+          <button data-tab="prompts" class="nav-btn-m flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-medium transition-all">AI Lab</button>
+        </div>
+      </header>
+
+      <!-- Page Container -->
+      <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ================= VIEW 1: DASHBOARD ================= -->
+        <section id="view-dashboard" class="view-section fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Analytics Dashboard</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Track exam readiness, pinpoint weak topics, and monitor score momentum.</p>
+            </div>
+            <!-- Board Filter -->
+            <div class="flex items-center gap-2">
+              <label for="dashboardBoardFilter" class="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">Exam Board:</label>
+              <select id="dashboardBoardFilter" onchange="renderDashboard()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm">
+                <!-- Populated via JS -->
+              </select>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-indigo-500/40 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Papers Completed</span>
+                <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm">📄</span>
+              </div>
+              <div id="kpiPapers" class="text-3xl font-bold mt-3 tracking-tight">0</div>
+              <div id="kpiPapersSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">All logged sessions</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-emerald-500/40 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Average Score</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">📈</span>
+              </div>
+              <div id="kpiAvg" class="text-3xl font-bold mt-3 tracking-tight">0%</div>
+              <div id="kpiAvgSub" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1">Target: 85%+ for A*</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-amber-500/40 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mistakes Logged</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm">⚠️</span>
+              </div>
+              <div id="kpiMistakes" class="text-3xl font-bold mt-3 tracking-tight">0</div>
+              <div id="kpiMistakesSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">In Mistake Vault</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-indigo-500/40 transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mistakes Fixed</span>
+                <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm">✅</span>
+              </div>
+              <div class="flex items-baseline gap-2 mt-3">
+                <div id="kpiFixedPct" class="text-3xl font-bold tracking-tight">0%</div>
+                <span id="kpiFixedCount" class="text-xs text-slate-500 dark:text-slate-400">(0/0)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+                <div id="kpiFixedBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Score Progression Line Chart -->
+            <div class="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-sm font-semibold">Score Progression (%)</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Historical performance across logged papers</p>
+                </div>
+              </div>
+              <div class="relative h-64 w-full">
+                <canvas id="scoreChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Error Type Donut Chart -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="mb-4">
+                <h2 class="text-sm font-semibold">Error Type Breakdown</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Why marks are being lost</p>
+              </div>
+              <div class="relative h-64 w-full flex items-center justify-center">
+                <canvas id="errorChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weakest Topics Horizontal Bar Chart -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Weakest Topics (Mistake Frequency)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Focus your next revision block on the top bars</p>
+              </div>
+              <button onclick="switchTab('mistakes')" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline self-start sm:self-auto">
+                Open Mistake Vault →
+              </button>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="topicsChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: PAPER LOG ================= -->
+        <section id="view-papers" class="view-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Paper Log</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Record every past paper, mock, and admissions test across any board.</p>
+            </div>
+            <button onclick="openPaperModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-lg shadow-indigo-500/20 transition-all">
+              <span>+ Log New Paper</span>
+            </button>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="paperSearch" oninput="renderPapers()" type="text" placeholder="Search by year, series, paper, or grade..." class="flex-1 px-4 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="paperBoardFilter" onchange="renderPapers()" class="px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <!-- Populated via JS -->
+            </select>
+          </div>
+
+          <!-- Table Card -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40">
+                    <th class="py-3.5 px-4">Date</th>
+                    <th class="py-3.5 px-4">Exam Board</th>
+                    <th class="py-3.5 px-4">Paper / Module</th>
+                    <th class="py-3.5 px-4">Series</th>
+                    <th class="py-3.5 px-4 text-center">Timed</th>
+                    <th class="py-3.5 px-4 text-right">Score</th>
+                    <th class="py-3.5 px-4 text-center">%</th>
+                    <th class="py-3.5 px-4 text-center">Grade</th>
+                    <th class="py-3.5 px-4">Top Mistake</th>
+                    <th class="py-3.5 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="paperTableBody" class="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+            <div id="paperEmpty" class="hidden py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+              No papers match your filter. Click <strong>"+ Log New Paper"</strong> to add one.
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: MISTAKE VAULT ================= -->
+        <section id="view-mistakes" class="view-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Mistake Vault</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Turn dropped marks into repeatable rules. Check items off once mastered.</p>
+            </div>
+            <button onclick="openMistakeModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-lg shadow-emerald-500/20 transition-all">
+              <span>+ Log Mistake</span>
+            </button>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="flex flex-col lg:flex-row gap-3">
+            <input id="mistakeSearch" oninput="renderMistakes()" type="text" placeholder="Search paper ref, topic, or rule..." class="flex-1 px-4 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="flex flex-wrap gap-2">
+              <select id="mistakeTopicFilter" onchange="renderMistakes()" class="px-3 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="ALL">All Topics</option>
+              </select>
+              <select id="mistakeErrorFilter" onchange="renderMistakes()" class="px-3 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="ALL">All Error Types</option>
+              </select>
+              <div class="inline-flex rounded-xl p-1 bg-slate-200/70 dark:bg-slate-800">
+                <button onclick="setMistakeStatus('ALL')" data-status="ALL" class="status-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">All</button>
+                <button onclick="setMistakeStatus('UNFIXED')" data-status="UNFIXED" class="status-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Unfixed</button>
+                <button onclick="setMistakeStatus('FIXED')" data-status="FIXED" class="status-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Fixed</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mistake Cards Grid -->
+          <div id="mistakeList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Populated via JS -->
+          </div>
+          <div id="mistakeEmpty" class="hidden py-12 text-center text-sm text-slate-500 dark:text-slate-400 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+            No mistakes match your filter.
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: AI PROMPT LAB ================= -->
+        <section id="view-prompts" class="view-section hidden fade-in space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">AI Prompt Lab</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Battle-tested prompts to turn any AI chat into your personal A-Level Maths & TMUA tutor.</p>
+          </div>
+
+          <!-- Tip Banner -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-emerald-500/10 border border-indigo-500/20 flex items-start gap-3.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-500 flex items-center justify-center shrink-0 text-base">💡</div>
+            <div class="text-sm leading-relaxed">
+              <strong class="font-semibold text-slate-900 dark:text-white">Pro Workflow:</strong> Copy any prompt below, paste it into your AI assistant, and attach a <strong>screenshot or text</strong> of a missed question from your <strong>Mistake Vault</strong>. Once it clicks, log the key takeaway as a "Rule to Remember" so you never drop those marks again.
+            </div>
+          </div>
+
+          <!-- Prompt Cards Grid -->
+          <div id="promptGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: LOG NEW PAPER ================= -->
+  <div id="paperModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">Log New Paper</h3>
+        <button onclick="closeModal('paperModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
+      </div>
+      <form id="paperForm" onsubmit="savePaper(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Date</label>
+            <input type="date" id="pDate" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Exam Board</label>
+            <select id="pBoard" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Paper / Module</label>
+            <select id="pModule" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Year & Series</label>
+            <input type="text" id="pSeries" required placeholder="e.g., 2025 May/June" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Raw Score</label>
+            <input type="number" id="pRaw" min="0" step="0.5" required placeholder="62" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Max Marks</label>
+            <input type="number" id="pMax" min="1" step="0.5" required placeholder="75" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Grade</label>
+            <input type="text" id="pGrade" placeholder="A*" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Timed?</label>
+            <select id="pTimed" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Top Mistake Reason</label>
+            <select id="pReason" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('paperModal')" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">Save Paper</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: LOG MISTAKE ================= -->
+  <div id="mistakeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">Log Mistake</h3>
+        <button onclick="closeModal('mistakeModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
+      </div>
+      <form id="mistakeForm" onsubmit="saveMistake(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Paper Ref</label>
+            <input type="text" id="mRef" required placeholder="e.g., 9709/32/M/J/25 Q7" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Exam Board</label>
+            <select id="mBoard" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Topic</label>
+            <select id="mTopic" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Error Type</label>
+            <select id="mError" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">What Went Wrong</label>
+          <textarea id="mWrong" rows="2" required placeholder="Forgot to reverse inequality sign when dividing by ln(0.5)." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Rule / Fix to Remember</label>
+          <textarea id="mRule" rows="2" required placeholder="Always check the sign of ln(x) for 0 < x < 1 before dividing." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="checkbox" id="mFixed" class="w-4 h-4 rounded accent-emerald-600" />
+          <label for="mFixed" class="text-sm font-medium">Already redone & fixed</label>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('mistakeModal')" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md">Save Mistake</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CONFIRM CLEAR ALL ================= -->
+  <div id="clearModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 fade-in space-y-4">
+      <h3 class="text-base font-bold text-rose-600 dark:text-rose-400">Clear All Data?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300">This will permanently remove all logged papers and mistakes from this browser. Export a JSON backup first if you want to keep them.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('clearModal')" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+        <button onclick="confirmClearAll()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[60] pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toastMsg" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl flex items-center gap-2">
+      Copied!
+    </div>
+  </div>
+
+  <script>
+    // ================== CONSTANTS ==================
+    const STORAGE_KEY = 'apexmaths_tracker_v1';
+
+    const EXAM_BOARDS = [
+      'Edexcel (9MA0)',
+      'Edexcel IAL (XMA01 / YMA01)',
+      'AQA (7357)',
+      'OCR A (H240)',
+      'OCR B / MEI (H640)',
+      'CIE / Cambridge (9709)',
+      'WJEC / Eduqas',
+      'TMUA',
+      'MAT / STEP'
+    ];
+
+    const MODULES = [
+      'Pure 1 / Core 1',
+      'Pure 2 / Core 2',
+      'Pure 3',
+      'Applied: Statistics',
+      'Applied: Mechanics',
+      'Combined Pure + Applied',
+      'TMUA Paper 1 (Applications)',
+      'TMUA Paper 2 (Reasoning)',
+      'Other / Full Mock'
+    ];
+
+    const ERROR_TYPES = [
+      'Concept Gap',
+      'Algebra/Arithmetic Slip',
+      'Misread Question',
+      'Time Pressure'
+    ];
+
+    const TOPICS = [
+      'Proof & Logic',
+      'Algebra & Functions',
+      'Coordinate Geometry',
+      'Sequences & Series',
+      'Trigonometry',
+      'Exponentials & Logarithms',
+      'Differentiation',
+      'Integration',
+      'Numerical Methods',
+      'Vectors',
+      'Differential Equations',
+      'Statistics: Probability & Distributions',
+      'Statistics: Hypothesis Testing',
+      'Mechanics: Kinematics & Forces',
+      'Mechanics: Moments & Projectiles'
+    ];
+
+    const AI_PROMPTS = [
+      {
+        title: 'Socratic Hint Prompt',
+        badge: 'No Spoilers',
+        color: 'indigo',
+        desc: 'Gets a targeted first-step hint so you actually build problem-solving muscles instead of reading the full answer.',
+        text: `You are an expert A-Level Maths & TMUA tutor. I am stuck on the question below. Do NOT give me the final answer or full solution yet. Instead:\n1. Identify the exact topic and key theorem/identity needed.\n2. Give me ONE small first-step hint to get started.\n3. Wait for my reply before revealing the next step.\n\n[Paste question text or attach screenshot here]`
+      },
+      {
+        title: 'Similar Question Generator',
+        badge: 'Active Practice',
+        color: 'emerald',
+        desc: 'Turns any mistake from your Mistake Vault into 3 fresh exam-style drills with full worked solutions.',
+        text: `Here is an A-Level Maths / TMUA question I recently got wrong:\n[Paste question here]\n\nGenerate 3 NEW practice questions that test the exact same underlying skill and trap, increasing slightly in difficulty from Question 1 to Question 3. Provide the questions first, then put a clean divider followed by full step-by-step worked solutions and mark-scheme-style tips.`
+      },
+      {
+        title: 'TMUA Speed-Trick Prompt',
+        badge: 'Time Saver',
+        color: 'amber',
+        desc: 'Discovers faster algebraic, symmetry, or graphical shortcuts—ideal for non-calculator TMUA & MAT questions.',
+        text: `I solved this question using a long standard method and ran low on time:\n[Paste question and your working]\n\nAct as a TMUA/MAT coach. Show me the FASTEST possible mental, graphical, symmetry, or elimination shortcut to solve this accurately under 2 minutes without a calculator. Explain why the shortcut works.`
+      },
+      {
+        title: 'Mark Scheme Examiner Prompt',
+        badge: 'Exam Technique',
+        color: 'rose',
+        desc: 'Grades your handwritten/typed working strictly like an A-Level examiner and highlights dropped method marks.',
+        text: `Act as a strict senior A-Level Maths examiner. Grade my solution below against standard mark scheme criteria (M1 method marks, A1 accuracy marks, B1 independent marks). Tell me:\n1. Estimated score out of total marks.\n2. The exact line where I lost marks (if any).\n3. How to write the proof/working cleanly so I never drop communication or boundary-check marks.\n\nQuestion:\n[Paste question]\nMy working:\n[Paste working]`
+      }
+    ];
+
+    const SAMPLE_PAPERS = [
+      { id: 'p1', date: '2026-11-18', board: 'Edexcel (9MA0)', module: 'Pure 1 / Core 1', series: '2024 June', timed: 'Yes', raw: 74, max: 100, grade: 'A', reason: 'Algebra/Arithmetic Slip' },
+      { id: 'p2', date: '2026-11-29', board: 'AQA (7357)', module: 'Applied: Mechanics', series: '2024 June', timed: 'Yes', raw: 58, max: 100, grade: 'B', reason: 'Concept Gap' },
+      { id: 'p3', date: '2026-12-10', board: 'TMUA', module: 'TMUA Paper 1 (Applications)', series: '2023 Specimen', timed: 'Yes', raw: 16, max: 20, grade: '8.0', reason: 'Time Pressure' },
+      { id: 'p4', date: '2026-12-22', board: 'CIE / Cambridge (9709)', module: 'Pure 3', series: '2025 May/June', timed: 'Yes', raw: 64, max: 75, grade: 'A*', reason: 'Misread Question' }
+    ];
+
+    const SAMPLE_MISTAKES = [
+      { id: 'm1', ref: '9709/32/M/J/25 Q7', board: 'CIE / Cambridge (9709)', topic: 'Integration', error: 'Concept Gap', wrong: 'Forgot to change the upper and lower limits after applying u-substitution.', rule: 'Whenever substituting u = g(x), immediately rewrite both limits in terms of u before integrating.', fixed: true },
+      { id: 'm2', ref: '9MA0/01/J/24 Q9', board: 'Edexcel (9MA0)', topic: 'Exponentials & Logarithms', error: 'Algebra/Arithmetic Slip', wrong: 'Did not flip the inequality sign when dividing both sides by ln(0.4).', rule: 'ln(x) is negative whenever 0 < x < 1. Always check the sign before dividing an inequality.', fixed: true },
+      { id: 'm3', ref: '7357/02/J/24 Q11', board: 'AQA (7357)', topic: 'Mechanics: Moments & Projectiles', error: 'Concept Gap', wrong: 'Used wrong perpendicular distance from the pivot when resolving an angled tension force.', rule: 'Draw the component perpendicular to the rod FIRST (T sin θ), then multiply by full distance along the rod.', fixed: false },
+      { id: 'm4', ref: 'TMUA P1 2023 Q14', board: 'TMUA', topic: 'Proof & Logic', error: 'Time Pressure', wrong: 'Tried full algebraic expansion instead of testing boundary cases x = 0 and x = 1 to eliminate options.', rule: 'On TMUA multiple-choice questions, quickly check extreme values to eliminate wrong options in 15 seconds.', fixed: false },
+      { id: 'm5', ref: '9709/32/M/J/25 Q4', board: 'CIE / Cambridge (9709)', topic: 'Trigonometry', error: 'Misread Question', wrong: 'Gave solutions in degrees instead of radians on the interval 0 ≤ x ≤ π.', rule: 'Circle the angle unit and domain immediately when reading any trig question.', fixed: false }
+    ];
+
+    // ================== STATE ==================
+    let state = { papers: [], mistakes: [] };
+    let mistakeStatusFilter = 'ALL';
+    let scoreChartInstance = null;
+    let errorChartInstance = null;
+    let topicsChartInstance = null;
+
+    // ================== INIT ==================
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+          return;
+        } catch (e) { /* fallback to sample */ }
+      }
+      state = {
+        papers: JSON.parse(JSON.stringify(SAMPLE_PAPERS)),
+        mistakes: JSON.parse(JSON.stringify(SAMPLE_MISTAKES))
+      };
+      saveState();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function populateDropdowns() {
+      const boardOptions = EXAM_BOARDS.map(b => `<option value="${b}">${b}</option>`).join('');
+      document.getElementById('dashboardBoardFilter').innerHTML = `<option value="ALL">All Boards</option>${boardOptions}`;
+      document.getElementById('paperBoardFilter').innerHTML = `<option value="ALL">All Boards</option>${boardOptions}`;
+      document.getElementById('pBoard').innerHTML = boardOptions;
+      document.getElementById('mBoard').innerHTML = boardOptions;
+
+      document.getElementById('pModule').innerHTML = MODULES.map(m => `<option value="${m}">${m}</option>`).join('');
+      document.getElementById('pReason').innerHTML = ERROR_TYPES.map(e => `<option value="${e}">${e}</option>`).join('');
+      document.getElementById('mError').innerHTML = ERROR_TYPES.map(e => `<option value="${e}">${e}</option>`).join('');
+      document.getElementById('mistakeErrorFilter').innerHTML = `<option value="ALL">All Error Types</option>` + ERROR_TYPES.map(e => `<option value="${e}">${e}</option>`).join('');
+
+      document.getElementById('mTopic').innerHTML = TOPICS.map(t => `<option value="${t}">${t}</option>`).join('');
+      document.getElementById('mistakeTopicFilter').innerHTML = `<option value="ALL">All Topics</option>` + TOPICS.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+
+    // ================== NAVIGATION ==================
+    function switchTab(tab) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+          active
+            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+        }`;
+      });
+
+      document.querySelectorAll('.nav-btn-m').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn-m flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+          active
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'papers') renderPapers();
+      if (tab === 'mistakes') renderMistakes();
+      if (tab === 'prompts') renderPrompts();
+    }
+
+    // ================== THEME TOGGLE ==================
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem('apexmaths_theme', isDark ? 'dark' : 'light');
+      document.querySelectorAll('.theme-label').forEach(el => el.textContent = isDark ? 'Light' : 'Dark');
+      if (!document.getElementById('view-dashboard').classList.contains('hidden')) {
+        renderDashboard();
+      }
+    }
+
+    // ================== DASHBOARD & CHARTS ==================
+    function renderDashboard() {
+      const board = document.getElementById('dashboardBoardFilter').value;
+      const filteredPapers = board === 'ALL' ? state.papers : state.papers.filter(p => p.board === board);
+      const filteredMistakes = board === 'ALL' ? state.mistakes : state.mistakes.filter(m => m.board === board);
+
+      // KPIs
+      const totalPapers = filteredPapers.length;
+      const avgScore = totalPapers > 0
+        ? Math.round(filteredPapers.reduce((acc, p) => acc + (p.raw / p.max) * 100, 0) / totalPapers)
+        : 0;
+      const totalMistakes = filteredMistakes.length;
+      const fixedCount = filteredMistakes.filter(m => m.fixed).length;
+      const fixedPct = totalMistakes > 0 ? Math.round((fixedCount / totalMistakes) * 100) : 0;
+
+      document.getElementById('kpiPapers').textContent = totalPapers;
+      document.getElementById('kpiPapersSub').textContent = board === 'ALL' ? 'Across all exam boards' : board;
+      document.getElementById('kpiAvg').textContent = `${avgScore}%`;
+      document.getElementById('kpiMistakes').textContent = totalMistakes;
+      document.getElementById('kpiFixedPct').textContent = `${fixedPct}%`;
+      document.getElementById('kpiFixedCount').textContent = `(${fixedCount}/${totalMistakes})`;
+      document.getElementById('kpiFixedBar').style.width = `${fixedPct}%`;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)';
+
+      // 1. Line Chart: Score Progression
+      const sortedPapers = [...filteredPapers].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const labels = sortedPapers.map(p => `${p.date.slice(5)} (${p.board.split(' ')[0]})`);
+      const scores = sortedPapers.map(p => Math.round((p.raw / p.max) * 1000) / 10);
+
+      if (scoreChartInstance) scoreChartInstance.destroy();
+      scoreChartInstance = new Chart(document.getElementById('scoreChart'), {
+        type: 'line',
+        data: {
+          labels: labels.length ? labels : ['No Data'],
+          datasets: [{
+            label: 'Score (%)',
+            data: scores.length ? scores : [0],
+            borderColor: '#6366f1',
+            backgroundColor: 'rgba(99, 102, 241, 0.15)',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#10b981',
+            pointRadius: 4,
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { min: 0, max: 100, ticks: { color: textColor, callback: v => v + '%' }, grid: { color: gridColor } },
+            x: { ticks: { color: textColor }, grid: { display: false } }
+          }
+        }
+      });
+
+      // 2. Donut Chart: Error Type Breakdown
+      const errorCounts = ERROR_TYPES.map(t => filteredMistakes.filter(m => m.error === t).length);
+      if (errorChartInstance) errorChartInstance.destroy();
+      errorChartInstance = new Chart(document.getElementById('errorChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ERROR_TYPES,
+          datasets: [{
+            data: errorCounts.some(c => c > 0) ? errorCounts : [1, 0, 0, 0],
+            backgroundColor: errorCounts.some(c => c > 0)
+              ? ['#6366f1', '#f59e0b', '#10b981', '#f43f5e']
+              : ['rgba(148,163,184,0.2)', 'transparent', 'transparent', 'transparent'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, padding: 12, font: { size: 11 } } }
+          }
+        }
+      });
+
+      // 3. Horizontal Bar Chart: Weakest Topics
+      const topicPairs = TOPICS.map(t => ({
+        topic: t,
+        count: filteredMistakes.filter(m => m.topic === t).length
+      })).filter(x => x.count > 0).sort((a, b) => b.count - a.count).slice(0, 7);
+
+      if (topicsChartInstance) topicsChartInstance.destroy();
+      topicsChartInstance = new Chart(document.getElementById('topicsChart'), {
+        type: 'bar',
+        data: {
+          labels: topicPairs.length ? topicPairs.map(x => x.topic) : ['No mistakes logged'],
+          datasets: [{
+            label: 'Mistakes',
+            data: topicPairs.length ? topicPairs.map(x => x.count) : [0],
+            backgroundColor: '#6366f1',
+            hoverBackgroundColor: '#10b981',
+            borderRadius: 6,
+            barThickness: 20
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // ================== PAPER LOG ==================
+    function renderPapers() {
+      const q = document.getElementById('paperSearch').value.toLowerCase();
+      const board = document.getElementById('paperBoardFilter').value;
+
+      const list = state.papers.filter(p => {
+        const matchBoard = board === 'ALL' || p.board === board;
+        const matchQ = !q || `${p.board} ${p.module} ${p.series} ${p.grade} ${p.reason}`.toLowerCase().includes(q);
+        return matchBoard && matchQ;
+      }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const tbody = document.getElementById('paperTableBody');
+      const empty = document.getElementById('paperEmpty');
+
+      if (!list.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = list.map(p => {
+        const pct = Math.round((p.raw / p.max) * 100);
+        const pctBadge = pct >= 80
+          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+          : pct >= 60
+            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+            : 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
+
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">${p.date}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">${p.board}</span>
+            </td>
+            <td class="py-3.5 px-4 font-medium">${p.module}</td>
+            <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">${p.series}</td>
+            <td class="py-3.5 px-4 text-center text-xs">${p.timed}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs">${p.raw}/${p.max}</td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${pctBadge}">${pct}%</span>
+            </td>
+            <td class="py-3.5 px-4 text-center font-bold">${p.grade || '—'}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${p.reason}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <button onclick="deletePaper('${p.id}')" class="text-xs font-medium text-rose-500 hover:text-rose-600 hover:underline">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openPaperModal() {
+      document.getElementById('pDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('paperModal').classList.remove('hidden');
+    }
+
+    function savePaper(e) {
+      e.preventDefault();
+      const raw = parseFloat(document.getElementById('pRaw').value);
+      const max = parseFloat(document.getElementById('pMax').value);
+      if (max <= 0) return;
+
+      state.papers.push({
+        id: 'p_' + Date.now(),
+        date: document.getElementById('pDate').value,
+        board: document.getElementById('pBoard').value,
+        module: document.getElementById('pModule').value,
+        series: document.getElementById('pSeries').value.trim(),
+        timed: document.getElementById('pTimed').value,
+        raw,
+        max,
+        grade: document.getElementById('pGrade').value.trim() || '—',
+        reason: document.getElementById('pReason').value
+      });
+      saveState();
+      document.getElementById('paperForm').reset();
+      closeModal('paperModal');
+      renderPapers();
+      renderDashboard();
+      showToast('Paper logged!');
+    }
+
+    function deletePaper(id) {
+      state.papers = state.papers.filter(p => p.id !== id);
+      saveState();
+      renderPapers();
+      renderDashboard();
+      showToast('Paper deleted');
+    }
+
+    // ================== MISTAKE VAULT ==================
+    function setMistakeStatus(status) {
+      mistakeStatusFilter = status;
+      document.querySelectorAll('.status-pill').forEach(btn => {
+        const active = btn.dataset.status === status;
+        btn.className = `status-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          active
+            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+        }`;
+      });
+      renderMistakes();
+    }
+
+    function errorBadgeClass(err) {
+      if (err === 'Concept Gap') return 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400';
+      if (err === 'Algebra/Arithmetic Slip') return 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+      if (err === 'Misread Question') return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+      return 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
+    }
+
+    function renderMistakes() {
+      const q = document.getElementById('mistakeSearch').value.toLowerCase();
+      const topic = document.getElementById('mistakeTopicFilter').value;
+      const err = document.getElementById('mistakeErrorFilter').value;
+
+      const list = state.mistakes.filter(m => {
+        const matchTopic = topic === 'ALL' || m.topic === topic;
+        const matchErr = err === 'ALL' || m.error === err;
+        const matchStatus = mistakeStatusFilter === 'ALL'
+          || (mistakeStatusFilter === 'FIXED' && m.fixed)
+          || (mistakeStatusFilter === 'UNFIXED' && !m.fixed);
+        const matchQ = !q || `${m.ref} ${m.board} ${m.topic} ${m.wrong} ${m.rule}`.toLowerCase().includes(q);
+        return matchTopic && matchErr && matchStatus && matchQ;
+      });
+
+      const container = document.getElementById('mistakeList');
+      const empty = document.getElementById('mistakeEmpty');
+
+      if (!list.length) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = list.map(m => `
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border ${m.fixed ? 'border-emerald-500/30' : 'border-slate-200/80 dark:border-slate-800'} shadow-sm transition-all flex flex-col justify-between gap-3">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm tracking-tight">${m.ref}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${m.board}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${errorBadgeClass(m.error)}">${m.error}</span>
+            </div>
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${m.topic}</span>
+            </div>
+            <div class="space-y-1.5 text-xs leading-relaxed">
+              <p class="text-slate-600 dark:text-slate-300"><strong class="text-slate-800 dark:text-slate-100">What went wrong:</strong> ${m.wrong}</p>
+              <p class="text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/15"><strong>Rule to remember:</strong> ${m.rule}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold ${m.fixed ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">
+              <input type="checkbox" ${m.fixed ? 'checked' : ''} onchange="toggleMistake('${m.id}')" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+              ${m.fixed ? 'Fixed & Mastered' : 'Mark as Fixed'}
+            </label>
+            <button onclick="deleteMistake('${m.id}')" class="text-xs font-medium text-rose-500 hover:underline">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openMistakeModal() {
+      document.getElementById('mistakeModal').classList.remove('hidden');
+    }
+
+    function saveMistake(e) {
+      e.preventDefault();
+      state.mistakes.unshift({
+        id: 'm_' + Date.now(),
+        ref: document.getElementById('mRef').value.trim(),
+        board: document.getElementById('mBoard').value,
+        topic: document.getElementById('mTopic').value,
+        error: document.getElementById('mError').value,
+        wrong: document.getElementById('mWrong').value.trim(),
+        rule: document.getElementById('mRule').value.trim(),
+        fixed: document.getElementById('mFixed').checked
+      });
+      saveState();
+      document.getElementById('mistakeForm').reset();
+      closeModal('mistakeModal');
+      renderMistakes();
+      renderDashboard();
+      showToast('Mistake logged!');
+    }
+
+    function toggleMistake(id) {
+      const m = state.mistakes.find(x => x.id === id);
+      if (m) {
+        m.fixed = !m.fixed;
+        saveState();
+        renderMistakes();
+        renderDashboard();
+      }
+    }
+
+    function deleteMistake(id) {
+      state.mistakes = state.mistakes.filter(m => m.id !== id);
+      saveState();
+      renderMistakes();
+      renderDashboard();
+      showToast('Mistake deleted');
+    }
+
+    // ================== AI PROMPT LAB ==================
+    function renderPrompts() {
+      const grid = document.getElementById('promptGrid');
+      grid.innerHTML = AI_PROMPTS.map((p, idx) => `
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4 hover:border-indigo-500/40 transition-all">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold tracking-tight">${p.title}</h3>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">${p.badge}</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${p.desc}</p>
+            <pre class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-mono leading-relaxed">${p.text}</pre>
+          </div>
+          <button onclick="copyPrompt(${idx})" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-all shadow-md shadow-indigo-500/15">
+            Copy Prompt
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function copyPrompt(idx) {
+      const text = AI_PROMPTS[idx].text;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied!');
+      } catch (e) {
+        showToast('Copy failed — select manually');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ================== DATA UTILITIES ==================
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `apexmaths-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported!');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.papers) && Array.isArray(parsed.mistakes)) {
+            state = parsed;
+            saveState();
+            renderDashboard();
+            renderPapers();
+            renderMistakes();
+            showToast('Backup imported!');
+          } else {
+            showToast('Invalid backup file');
+          }
+        } catch (err) {
+          showToast('Could not read JSON file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetSampleData() {
+      state = {
+        papers: JSON.parse(JSON.stringify(SAMPLE_PAPERS)),
+        mistakes: JSON.parse(JSON.stringify(SAMPLE_MISTAKES))
+      };
+      saveState();
+      renderDashboard();
+      renderPapers();
+      renderMistakes();
+      showToast('Sample data restored!');
+    }
+
+    function openConfirmClear() {
+      document.getElementById('clearModal').classList.remove('hidden');
+    }
+
+    function confirmClearAll() {
+      state = { papers: [], mistakes: [] };
+      saveState();
+      closeModal('clearModal');
+      renderDashboard();
+      renderPapers();
+      renderMistakes();
+      showToast('All data cleared');
+    }
+
+    // ================== HELPERS ==================
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // ================== BOOTSTRAP ==================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populateDropdowns();
+      setMistakeStatus('ALL');
+
+      // Theme init
+      const savedTheme = localStorage.getItem('apexmaths_theme');
+      const isDark = savedTheme ? savedTheme === 'dark' : true;
+      applyTheme(isDark);
+
+      document.getElementById('themeToggleDesktop').addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+      document.getElementById('themeToggleMobile').addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      // Nav listeners
+      document.querySelectorAll('.nav-btn, .nav-btn-m').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      switchTab('dashboard');
+    });
+  </script>
+</body>
+</html>
