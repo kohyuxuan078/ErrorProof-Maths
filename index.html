@@ -41,6 +41,16 @@
       .print-img { max-height: 260px; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 6px; }
     }
   </style>
+  <script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
@@ -877,6 +887,7 @@
           </div>`;
       }
       document.getElementById('printable-worksheet').innerHTML = html;
+      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('printable-worksheet')]);
     }
 
     async function generateAiPracticeSheet() {
@@ -972,6 +983,7 @@ ${items.map((m, i) => `${i + 1}. [${m.board} | ${m.topic}] Ref: ${m.ref}. Mistak
           </div>`;
       }
       document.getElementById('printable-worksheet').innerHTML = html;
+      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('printable-worksheet')]);
     }
 
     // ==================== EXPORT / IMPORT ====================
