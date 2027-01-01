@@ -522,7 +522,7 @@
     const SUPABASE_URL = 'https://imaoodommyapqtxjtcmy.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_53Vo_z1NTAqdHlqgEh-LNg_QBtOKWUM';
 
-    const isDemoMode = SUPABASE_URL === 'https://imaoodommyapqtxjtcmy.supabase.co' || SUPABASE_ANON_KEY === ''sb_publishable_53Vo_z1NTAqdHlqgEh-LNg_QBtOKWUM
+    const isDemoMode = SUPABASE_URL === 'https://imaoodommyapqtxjtcmy.supabase.co' || SUPABASE_ANON_KEY === 'sb_publishable_53Vo_z1NTAqdHlqgEh-LNg_QBtOKWUM'
     let supabaseClient = null;
     if (!isDemoMode && window.supabase) {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
