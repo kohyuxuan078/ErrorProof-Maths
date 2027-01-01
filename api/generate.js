@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     const { action, prompt, imageBase64, mimeType } = req.body || {};
 
     // Use a fast, low-cost model for tagging/practice generation
-    const model = 'gemini-2.5-flash';
+    const model = 'gemini-3.5-flash-lite';
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
     const parts = [];
