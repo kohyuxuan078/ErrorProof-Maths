@@ -479,14 +479,14 @@
     // All AI requests go through your own Vercel serverless route: /api/generate
     // Users NEVER need an API key!
     // =========================================================================
-    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_URL = 'https://imaoodommyapqtxjtcmy.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_53Vo_z1NTAqdHlqgEh-LNg_QBtOKWUM';
 
     const hasSupabaseConfig =
       SUPABASE_URL.startsWith('https://') &&
-      !SUPABASE_URL.includes('YOUR_SUPABASE_URL') &&
+      !SUPABASE_URL.includes('https://imaoodommyapqtxjtcmy.supabase.co') &&
       SUPABASE_ANON_KEY.length > 20 &&
-      !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+      !SUPABASE_ANON_KEY.includes('sb_publishable_53Vo_z1NTAqdHlqgEh-LNg_QBtOKWUM');
 
     let supabaseClient = null;
     if (hasSupabaseConfig && window.supabase) {
