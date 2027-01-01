@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ApexMaths Tracker — A-Level Maths, Further Maths & TMUA</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' },
+      loader: { load: ['ui/safe'] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .glass { backdrop-filter: blur(12px); }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      /* Remove the app from the page so it can't leave a blank first page */
+      body > *:not(#worksheet-modal) { display: none !important; }
+      body * { visibility: hidden; }
+      #worksheet-modal,
+      #worksheet-modal > div,
+      #printable-worksheet,
+      #printable-worksheet * {
+        visibility: visible !important;
+      }
+      #worksheet-modal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+      #worksheet-modal > div {
+        max-width: 100% !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      #printable-worksheet {
+        position: static !important;
+        width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print { display: none !important; }
+      .page-break { page-break-before: always; break-before: page; }
+      .cram-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        align-items: start !important;
+      }
+      .print-card {
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .print-img { max-height: 260px; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 6px; }
+      mjx-container {
+        display: inline-block !important;
+        vertical-align: middle !important;
+        margin: 0 2px !important;
+      }
+      mjx-container[display="true"] {
+        display: block !important;
+        text-align: center !important;
+        margin: 4px 0 !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/supabase-config.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- ==================== WELCOME PAGE ==================== -->
+  <div id="landing" class="hidden min-h-screen">
+    <header class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white font-extrabold text-lg">∑</div><span class="font-bold text-lg">ApexMaths</span></div>
+      <button onclick="showAuth('signin')" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition">Sign in</button>
+    </header>
+
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">Stop losing the same marks twice.</h1>
+        <p class="mt-5 text-lg text-slate-600 dark:text-slate-400">Log your past papers, save the questions you got wrong, and turn them into a worksheet. Made for A-Level Maths, Further Maths and TMUA.</p>
+        <div class="mt-8 flex flex-col sm:flex-row gap-3">
+          <button onclick="showAuth('signup')" class="px-6 py-3 rounded-xl border border-transparent bg-brand-600 hover:bg-brand-700 text-white font-semibold transition">Start free</button>
+          <button onclick="enterGuestMode()" class="px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold transition">Try without an account</button>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl" role="img" aria-label="Example: a paper score of 62 out of 75 and a saved integration mistake with the rule to remember">
+        <div class="text-sm font-medium text-slate-500 dark:text-slate-400">Example</div>
+        <div class="mt-3 flex items-end justify-between gap-4">
+          <div><div class="font-bold">Cambridge 9709, Pure 3</div><div class="text-sm text-slate-600 dark:text-slate-400">62 out of 75</div></div>
+          <div class="text-3xl font-extrabold text-brand-600 dark:text-brand-400">82.7%</div>
+        </div>
+        <div class="mt-3 h-2 rounded-full bg-slate-200 dark:bg-slate-800"><div class="h-2 rounded-full bg-brand-600 w-5/6"></div></div>
+        <div class="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <div class="font-bold">Question 7: Integration</div>
+          <p class="mt-2 text-sm"><span class="font-semibold">What went wrong:</span> didn't change the limits after substituting u = 2x + 1.</p>
+          <p class="mt-2 text-sm text-emerald-700 dark:text-emerald-400"><span class="font-semibold">Remember:</span> rewrite both limits in terms of u straight away.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-t border-slate-200 dark:border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <div class="w-9 h-9 rounded-full bg-brand-600/10 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold">1</div>
+          <h3 class="font-bold text-lg mt-3">Log a paper</h3>
+          <p class="mt-1 text-slate-600 dark:text-slate-400">Add your score and see your average for each exam board.</p>
+        </div>
+        <div>
+          <div class="w-9 h-9 rounded-full bg-brand-600/10 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold">2</div>
+          <h3 class="font-bold text-lg mt-3">Save your mistakes</h3>
+          <p class="mt-1 text-slate-600 dark:text-slate-400">Keep the question, what went wrong and the rule that fixes it.</p>
+        </div>
+        <div>
+          <div class="w-9 h-9 rounded-full bg-brand-600/10 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold">3</div>
+          <h3 class="font-bold text-lg mt-3">Practise and print</h3>
+          <p class="mt-1 text-slate-600 dark:text-slate-400">Choose the questions you still get wrong and print them as a worksheet.</p>
+        </div>
+      </div>
+      <p class="max-w-6xl mx-auto px-4 sm:px-6 pb-12 text-sm text-slate-600 dark:text-slate-400">Covers Edexcel, Edexcel IAL, AQA, OCR, Cambridge, WJEC, TMUA, MAT and STEP.</p>
+    </section>
+  </div>
+
+  <!-- ==================== SIGN IN ==================== -->
+  <div id="auth-gate" class="hidden min-h-screen flex-col items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <button onclick="leaveAuth()" class="mb-4 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">← Back</button>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-6"><div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white font-extrabold text-lg">∑</div><h1 id="auth-title" class="text-xl font-bold tracking-tight">Sign in</h1></div>
+
+        <div id="auth-tabs" class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl mb-5">
+          <button id="auth-tab-signin" onclick="switchAuthTab('signin')"></button>
+          <button id="auth-tab-signup" onclick="switchAuthTab('signup')"></button>
+        </div>
+
+        <p id="auth-help" class="hidden mb-4 text-sm text-slate-600 dark:text-slate-400"></p>
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div id="auth-email-wrap"><label for="auth-email" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Email</label><input id="auth-email" type="email" autocomplete="email" required placeholder="student@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none" /></div>
+          <div id="auth-password-wrap"><label for="auth-password" id="auth-password-label" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Password</label><input id="auth-password" type="password" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none" /><p id="auth-password-hint" class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">At least 6 characters</p></div>
+          <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition disabled:opacity-60">Sign in</button>
+        </form>
+        <button id="auth-forgot" onclick="switchAuthTab('forgot')" class="mt-4 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">Forgot password?</button>
+        <div id="auth-status" role="status" class="hidden"></div>
+
+        <div id="auth-guest" class="mt-5 pt-5 border-t border-slate-200 dark:border-slate-800">
+          <button onclick="enterGuestMode()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition">Try without an account</button>
+          <p class="mt-2 text-sm text-center text-slate-600 dark:text-slate-400">Your work will only be saved in this browser.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP ==================== -->
+  <div id="main-app" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-950/85 glass">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white font-extrabold shadow-md shadow-brand-600/30">∑</div>
+          <div>
+            <div class="font-bold text-base leading-tight">ApexMaths Tracker</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">All Exam Boards • Maths &amp; Further Maths • TMUA</div>
+          </div>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition">Progress</button>
+          <button onclick="switchTab('papers')" data-tab="papers" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition">Papers</button>
+          <button onclick="switchTab('mistakes')" data-tab="mistakes" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition">Mistakes</button>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <span id="user-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300 max-w-[160px] truncate">Guest</span>
+          <button onclick="toggleTheme()" aria-label="Switch between light and dark mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-900 transition"><span id="theme-icon">☀️</span></button>
+          <button onclick="signOut()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-rose-500/10 hover:text-rose-500 text-sm font-semibold transition">Sign Out</button>
+        </div>
+      </div>
+
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-28 md:pb-10 flex flex-col gap-6">
+
+      <div id="sync-banner" class="hidden flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-brand-600/10 border border-brand-500/40 text-sm font-semibold">
+        <span id="sync-banner-text"></span>
+        <button id="sync-retry" onclick="loadData()" class="hidden px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">Try again</button>
+      </div>
+
+      <!-- ============ DASHBOARD TAB ============ -->
+      <section id="tab-dashboard" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Your progress</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">See your scores and the topics costing you marks.</p>
+          </div>
+          <div id="dash-tools" class="flex flex-wrap items-center gap-2">
+            <select id="dashboard-filter" aria-label="Show exam board" onchange="renderDashboard()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold outline-none">
+              <option value="ALL">All Boards &amp; Subjects</option>
+              <option value="GROUP_MATHS">All A-Level Maths</option>
+              <option value="GROUP_FM">All Further Maths</option>
+              <option value="GROUP_ADMISSIONS">All Admissions (TMUA / MAT / STEP)</option>
+              <option value="Edexcel (9MA0)">Edexcel (9MA0)</option>
+              <option value="Edexcel IAL (XMA01/YMA01)">Edexcel IAL (XMA01/YMA01)</option>
+              <option value="Edexcel Further Maths (9FM0)">Edexcel Further Maths (9FM0)</option>
+              <option value="Edexcel IAL Further Maths (YFM01)">Edexcel IAL Further Maths (YFM01)</option>
+              <option value="AQA (7357)">AQA (7357)</option>
+              <option value="AQA Further Maths (7367)">AQA Further Maths (7367)</option>
+              <option value="OCR A (H240)">OCR A (H240)</option>
+              <option value="OCR A Further Maths (H245)">OCR A Further Maths (H245)</option>
+              <option value="OCR B / MEI (H640)">OCR B / MEI (H640)</option>
+              <option value="CIE / Cambridge (9709)">CIE / Cambridge (9709)</option>
+              <option value="CIE Further Maths (9231)">CIE Further Maths (9231)</option>
+              <option value="WJEC / Eduqas">WJEC / Eduqas</option>
+              <option value="TMUA">TMUA</option>
+              <option value="MAT / STEP">MAT / STEP</option>
+            </select>
+            <button onclick="exportData()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold">Download backup</button>
+            <label class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold cursor-pointer">
+              Restore backup
+              <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- First visit: three steps, shown until a paper and a mistake are saved -->
+        <div id="onboarding" class="hidden">
+          <h3 class="text-lg font-bold">Three steps to get started</h3>
+          <ol class="mt-4 space-y-3">
+            <li id="ob-1" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center gap-4">
+              <span id="ob-1-mark" class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-bold">1</span>
+              <div class="flex-1"><div class="font-bold">Choose your exam board</div><div class="text-sm text-slate-600 dark:text-slate-400">We'll fill it in for you on every form. You can change it any time.</div></div>
+              <select id="ob-board" aria-label="Your exam board" onchange="chooseBoard(this.value)" class="sm:w-72 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none"><option value="">Choose your board</option><option value="Edexcel (9MA0)">Edexcel (9MA0)</option>
+                <option value="Edexcel IAL (XMA01/YMA01)">Edexcel IAL (XMA01/YMA01)</option>
+                <option value="Edexcel Further Maths (9FM0)">Edexcel Further Maths (9FM0)</option>
+                <option value="Edexcel IAL Further Maths (YFM01)">Edexcel IAL Further Maths (YFM01)</option>
+                <option value="AQA (7357)">AQA (7357)</option>
+                <option value="AQA Further Maths (7367)">AQA Further Maths (7367)</option>
+                <option value="OCR A (H240)">OCR A (H240)</option>
+                <option value="OCR A Further Maths (H245)">OCR A Further Maths (H245)</option>
+                <option value="OCR B / MEI (H640)">OCR B / MEI (H640)</option>
+                <option value="CIE / Cambridge (9709)">CIE / Cambridge (9709)</option>
+                <option value="CIE Further Maths (9231)">CIE Further Maths (9231)</option>
+                <option value="WJEC / Eduqas">WJEC / Eduqas</option>
+                <option value="TMUA">TMUA</option>
+                <option value="MAT / STEP">MAT / STEP</option></select>
+            </li>
+            <li id="ob-2" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center gap-4">
+              <span id="ob-2-mark" class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-bold">2</span>
+              <div class="flex-1"><div class="font-bold">Log a past paper</div><div class="text-sm text-slate-600 dark:text-slate-400">Any recent score will do.</div></div>
+              <button onclick="goToForm('papers', 'p-date')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">Log a paper</button>
+            </li>
+            <li id="ob-3" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center gap-4">
+              <span id="ob-3-mark" class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-bold">3</span>
+              <div class="flex-1"><div class="font-bold">Save a question you got wrong</div><div class="text-sm text-slate-600 dark:text-slate-400">Write down the rule that would have saved the marks.</div></div>
+              <button onclick="goToForm('mistakes', 'm-ref')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">Add a mistake</button>
+            </li>
+          </ol>
+        </div>
+
+        <div id="dash-stats" class="hidden space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-sm font-medium text-slate-500 dark:text-slate-400">Papers Completed</div>
+            <div id="kpi-papers" class="text-3xl font-extrabold mt-2">0</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-sm font-medium text-slate-500 dark:text-slate-400">Average Score</div>
+            <div id="kpi-avg" class="text-3xl font-extrabold text-brand-500 mt-2">0%</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-sm font-medium text-slate-500 dark:text-slate-400">Mistakes Logged</div>
+            <div id="kpi-mistakes" class="text-3xl font-extrabold text-amber-500 mt-2">0</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-sm font-medium text-slate-500 dark:text-slate-400">Mistakes Fixed</div>
+            <div id="kpi-fixed" class="text-3xl font-extrabold text-emerald-500 mt-2">0%</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-sm font-bold mb-4">Weakest Topics (Mistakes Logged)</h3>
+            <div class="h-64"><canvas id="topicChart"></canvas></div>
+          </div>
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-sm font-bold mb-4">Error Type Breakdown</h3>
+            <div class="h-64"><canvas id="errorChart"></canvas></div>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- ============ PAPER LOG TAB ============ -->
+      <section id="tab-papers" class="hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">Past papers</h2>
+          <p class="text-slate-600 dark:text-slate-400">Log each paper you finish to see how your scores change.</p>
+        </div>
+
+        <form id="paper-form" onsubmit="addPaper(event)" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div><label for="p-date" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Date taken</label><input id="p-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none" /></div>
+          <div><label for="p-board" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Exam board</label><select id="p-board" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+            <option value="Edexcel (9MA0)">Edexcel (9MA0)</option>
+            <option value="Edexcel IAL (XMA01/YMA01)">Edexcel IAL (XMA01/YMA01)</option>
+            <option value="Edexcel Further Maths (9FM0)">Edexcel Further Maths (9FM0)</option>
+            <option value="Edexcel IAL Further Maths (YFM01)">Edexcel IAL Further Maths (YFM01)</option>
+            <option value="AQA (7357)">AQA (7357)</option>
+            <option value="AQA Further Maths (7367)">AQA Further Maths (7367)</option>
+            <option value="OCR A (H240)">OCR A (H240)</option>
+            <option value="OCR A Further Maths (H245)">OCR A Further Maths (H245)</option>
+            <option value="OCR B / MEI (H640)">OCR B / MEI (H640)</option>
+            <option value="CIE / Cambridge (9709)">CIE / Cambridge (9709)</option>
+            <option value="CIE Further Maths (9231)">CIE Further Maths (9231)</option>
+            <option value="WJEC / Eduqas">WJEC / Eduqas</option>
+            <option value="TMUA">TMUA</option>
+            <option value="MAT / STEP">MAT / STEP</option>
+</select></div>
+          <div><label for="p-module" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Paper or module</label><select id="p-module"  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+            <option>Pure 1 / Core 1</option>
+            <option>Pure 2 / Core 2</option>
+            <option>Pure 3</option>
+            <option>Core Pure 1 / Further Pure 1</option>
+            <option>Core Pure 2 / Further Pure 2</option>
+            <option>Applied: Statistics</option>
+            <option>Applied: Mechanics</option>
+            <option>Further Mechanics</option>
+            <option>Further Statistics</option>
+            <option>Decision Mathematics</option>
+            <option>TMUA Paper 1 (Applications)</option>
+            <option>TMUA Paper 2 (Reasoning)</option>
+            <option>Combined / Full Mock</option>
+</select></div>
+          <div><label for="p-series" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Exam series</label><input id="p-series" type="text" placeholder="e.g. 2025 May/June" maxlength="200" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none" /></div>
+          <div><label for="p-score" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Your marks</label><input id="p-score" type="number" inputmode="decimal" min="0" step="any" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none" /></div>
+          <div><label for="p-max" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Total marks</label><input id="p-max" type="number" inputmode="decimal" min="1" step="any" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none" /></div>
+          <div><label for="p-error" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Main reason for lost marks</label><select id="p-error"  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+              <option>Concept Gap</option>
+              <option>Algebra/Arithmetic Slip</option>
+              <option>Misread Question</option>
+              <option>Time Pressure</option>
+</select></div>
+          <button type="submit" class="self-end px-4 py-3 md:py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition disabled:opacity-60">Log paper</button>
+        </form>
+
+        <ul id="papers-cards" class="lg:hidden space-y-3"></ul>
+        <div class="hidden lg:block overflow-x-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
+              <tr><th class="p-3.5">Date</th><th class="p-3.5">Exam board</th><th class="p-3.5">Paper or module</th><th class="p-3.5">Series</th><th class="p-3.5">Marks</th><th class="p-3.5">Score</th><th class="p-3.5">Main reason</th><th class="p-3.5"><span class="sr-only">Delete</span></th></tr>
+            </thead>
+            <tbody id="papers-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ MISTAKE VAULT TAB ============ -->
+      <section id="tab-mistakes" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Your mistakes</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Save the questions you got wrong, then print them as a worksheet.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-cram-sheet" onclick="generateCramSheet()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold shadow-md shadow-amber-500/25 transition">
+              ⚡ Build My 2-Page Cram Sheet
+            </button>
+            <button onclick="selectAllUnfixed()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition">Select All Unfixed</button>
+            <button onclick="clearSelection()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition">Clear selection</button>
+          </div>
+        </div>
+
+        <!-- Photo / File Upload Zone -->
+        <div class="p-5 rounded-2xl bg-gradient-to-r from-brand-600/10 via-indigo-500/5 to-emerald-500/10 border border-dashed border-brand-500/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center text-xl shadow">📸</div>
+            <div>
+              <div class="font-bold text-sm">Snap or Upload Wrong Question (Auto-Tag with AI)</div>
+              <div class="text-sm text-slate-500 dark:text-slate-400">Supports camera photos, PNG, JPG. Your question image is saved &amp; printed inside the PDF.</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold cursor-pointer shadow transition">
+              Take Photo / Upload
+              <input id="photo-upload-input" type="file" accept="image/*" onchange="handleQuestionImageUpload(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Sticky Selection Action Bar -->
+        <div id="compiler-bar" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-brand-600/10 border border-brand-500/40">
+          <div class="text-sm font-semibold text-brand-600 dark:text-brand-400">
+            <span id="selected-count">0</span> question(s) selected
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openWorksheetModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md shadow-brand-600/25 transition">
+              📄 Compile Selected → PDF (With Photos)
+            </button>
+            <button id="btn-generate-ai" onclick="generateAiPracticeSheet()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/25 transition">
+              ✨ Generate AI Practice Sheet (PDF)
+            </button>
+          </div>
+        </div>
+
+        <!-- Add Mistake Form -->
+        <form id="mistake-form" onsubmit="addMistake(event)" class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col gap-4">
+          <div id="pending-image-preview-wrap" class="hidden items-center justify-between gap-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+              <img id="pending-image-preview" src="" alt="Question preview" class="h-16 w-24 object-cover rounded-lg border border-slate-300 dark:border-slate-700" />
+              <div>
+                <div class="text-sm font-semibold">Question Image Attached</div>
+                <div id="ai-scan-status" class="text-xs text-slate-500 dark:text-slate-400">Will be included inside your exported PDF worksheet.</div>
+              </div>
+            </div>
+            <button type="button" onclick="clearPendingImage()" class="text-sm text-rose-500 font-semibold hover:underline">Remove</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div><label for="m-ref" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Paper and question</label><input id="m-ref" type="text" required maxlength="200" placeholder="e.g. 9709/32 Q7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none" /></div>
+            <div><label for="m-board" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Exam board</label><select id="m-board"  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+            <option value="Edexcel (9MA0)">Edexcel (9MA0)</option>
+            <option value="Edexcel IAL (XMA01/YMA01)">Edexcel IAL (XMA01/YMA01)</option>
+            <option value="Edexcel Further Maths (9FM0)">Edexcel Further Maths (9FM0)</option>
+            <option value="Edexcel IAL Further Maths (YFM01)">Edexcel IAL Further Maths (YFM01)</option>
+            <option value="AQA (7357)">AQA (7357)</option>
+            <option value="AQA Further Maths (7367)">AQA Further Maths (7367)</option>
+            <option value="OCR A (H240)">OCR A (H240)</option>
+            <option value="OCR A Further Maths (H245)">OCR A Further Maths (H245)</option>
+            <option value="OCR B / MEI (H640)">OCR B / MEI (H640)</option>
+            <option value="CIE / Cambridge (9709)">CIE / Cambridge (9709)</option>
+            <option value="CIE Further Maths (9231)">CIE Further Maths (9231)</option>
+            <option value="WJEC / Eduqas">WJEC / Eduqas</option>
+            <option value="TMUA">TMUA</option>
+            <option value="MAT / STEP">MAT / STEP</option>
+</select></div>
+            <div><label for="m-topic" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Topic</label><select id="m-topic"  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+              <option>Proof &amp; Logic</option>
+              <option>Algebra &amp; Functions</option>
+              <option>Coordinate Geometry</option>
+              <option>Sequences &amp; Series</option>
+              <option>Trigonometry</option>
+              <option>Exponentials &amp; Logarithms</option>
+              <option>Differentiation</option>
+              <option>Integration</option>
+              <option>Vectors</option>
+              <option>Differential Equations</option>
+              <option>Complex Numbers</option>
+              <option>Matrices &amp; Transformations</option>
+              <option>Hyperbolic Functions</option>
+              <option>Polar Coordinates</option>
+              <option>Proof by Induction</option>
+              <option>Maclaurin &amp; Taylor Series</option>
+              <option>Statistics: Probability &amp; Distributions</option>
+              <option>Mechanics: Kinematics &amp; Forces</option>
+</select></div>
+            <div><label for="m-error" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Why did you lose marks?</label><select id="m-error" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+              <option value="">Choose a reason</option>
+              <option>Concept Gap</option>
+              <option>Algebra/Arithmetic Slip</option>
+              <option>Misread Question</option>
+              <option>Time Pressure</option>
+</select></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div><label for="m-note" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">What went wrong?</label><textarea id="m-note" required rows="3" maxlength="2000" placeholder="e.g. I forgot to change the limits after substituting" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea></div>
+            <div><label for="m-fix" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">What will you remember next time?</label><textarea id="m-fix" required rows="3" maxlength="2000" placeholder="e.g. Rewrite both limits in terms of u first" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-base md:text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea></div>
+          </div>
+          <button type="submit" class="w-full px-4 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition disabled:opacity-60">Save mistake</button>
+        </form>
+
+        <ul id="mistakes-cards" class="lg:hidden space-y-3"></ul>
+        <div class="hidden lg:block overflow-x-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
+              <tr><th class="p-3.5">Select</th><th class="p-3.5">Photo</th><th class="p-3.5">Question</th><th class="p-3.5">Topic</th><th class="p-3.5">Reason</th><th class="p-3.5">What went wrong</th><th class="p-3.5">Remember</th><th class="p-3.5">Fixed</th><th class="p-3.5"><span class="sr-only">Delete</span></th></tr>
+            </thead>
+            <tbody id="mistakes-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <nav aria-label="Main" class="md:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950" style="padding-bottom: env(safe-area-inset-bottom)">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="bottom-btn"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M12 20V4M20 20v-7"/></svg><span>Progress</span></button>
+      <button onclick="switchTab('papers')" data-tab="papers" class="bottom-btn"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg><span>Papers</span></button>
+      <button onclick="switchTab('mistakes')" data-tab="mistakes" class="bottom-btn"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Mistakes</span></button>
+    </nav>
+  </div>
+
+  <!-- ==================== PDF WORKSHEET / CRAM SHEET MODAL ==================== -->
+  <div id="worksheet-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-8">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+        <div id="ws-modal-title" class="font-bold text-sm">Worksheet Preview &amp; PDF Export</div>
+        <div class="flex flex-wrap items-center gap-3">
+          <label id="ws-toggle-key-wrap" class="flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+            <input id="ws-include-key" type="checkbox" checked onchange="refreshWorksheetView()" class="accent-brand-600" />
+            Include Answer Key Page
+          </label>
+          <label id="ws-toggle-space-wrap" class="flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+            <input id="ws-include-space" type="checkbox" checked onchange="refreshWorksheetView()" class="accent-brand-600" />
+            Blank Working Space
+          </label>
+          <button onclick="printWorksheetSafely()" class="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Download / Print PDF</button>
+          <button onclick="closeWorksheetModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Close</button>
+        </div>
+      </div>
+
+      <div id="printable-worksheet" class="p-8 bg-white text-slate-900 max-h-[75vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" class="hidden fixed bottom-24 md:bottom-5 left-4 right-4 md:left-auto md:right-5 md:max-w-md z-50 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-xl items-center justify-between gap-4"></div>
+
+  <script>
+    // Your Supabase URL and publishable key live in supabase-config.js, not here.
+    const SUPABASE_KEY = String(window.APEX_CONFIG?.supabaseKey || '').trim();
+    const SUPABASE_URL = (() => {
+      try { return new URL(String(window.APEX_CONFIG?.supabaseUrl || '').trim()).origin; } catch (e) { return ''; }
+    })();
+    const hasSupabaseConfig = SUPABASE_URL.startsWith('https://') && SUPABASE_KEY.length > 30 && !SUPABASE_KEY.startsWith('sb_secret_');
+
+    // Email links bring people back with details after the # in the address. Read them before Supabase clears them.
+    const linkInfo = new URLSearchParams(location.hash.slice(1));
+    let recovering = linkInfo.get('type') === 'recovery'; // opened from a "reset password" email
+    const pageUrl = location.origin + location.pathname;
+
+    let supabaseClient = null;
+    if (hasSupabaseConfig && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    }
+
+    let authMode = 'signin';
+    let currentUser = null;
+    let topicChartInstance = null;
+    let errorChartInstance = null;
+    let selectedMistakeIds = new Set();
+    let currentWorksheetMode = 'mistakes'; // 'mistakes' | 'ai' | 'cram'
+    let generatedAiQuestions = [];
+    let generatedCramTopics = [];
+    let pendingImageDataUrl = null;
+
+    // ==================== SAFETY HELPERS ====================
+    // Use esc() on every value placed in innerHTML, so "0<x<1" displays correctly and pasted HTML can't run.
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    const asList = v => Array.isArray(v) ? v : (v ? [v] : []);
+
+    // True when signed in to a real account; guests keep everything in this browser.
+    const isCloud = () => Boolean(supabaseClient && currentUser && !currentUser.isGuest);
+
+    // All AI requests go through here. The server checks the login token and the daily limit.
+    async function callAi(payload) {
+      if (!isCloud()) throw new Error('Please sign in to use the AI features.');
+      const { data } = await supabaseClient.auth.getSession();
+      if (!data?.session) throw new Error('Please sign in again to use the AI features.');
+      let res;
+      try {
+        res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) { throw new Error('Could not reach the AI service. Check your connection.'); }
+      const reply = await res.json().catch(() => null);
+      if (!res.ok || !reply?.result) throw new Error(reply?.error || 'The AI service is unavailable right now. Please try again.');
+      return reply.result;
+    }
+
+    // ==================== DATA ====================
+    // Accounts save to Supabase. Guests save in this browser, separately from any account.
+    const LEGACY_KEY = 'apexmaths_data_v4';
+    const SAMPLE_IDS = ['p1', 'p2', 'p3', 'm1', 'm2', 'm3'];
+    const emptyData = () => ({ papers: [], mistakes: [] });
+    let appData = emptyData();
+
+    function storageKey() { return 'apexmaths_data_v5:' + (currentUser?.id || 'guest'); }
+
+    // Cleans saved or imported data; entries that can't be used are dropped.
+    function normalizeData(d) {
+      const seen = new Set();
+      const cleanId = (id, prefix) => {
+        let out = String(id ?? '');
+        if (!/^[\w-]{1,64}$/.test(out) || seen.has(out)) out = prefix + crypto.randomUUID();
+        seen.add(out);
+        return out;
+      };
+      const str = (v, max = 200) => (v === null || v === undefined || typeof v === 'object') ? '' : String(v).slice(0, max);
+      const isObj = x => x && typeof x === 'object';
+      return {
+        papers: (Array.isArray(d?.papers) ? d.papers : []).filter(isObj).map(p => ({
+          id: cleanId(p.id, 'p'), date: str(p.date), board: str(p.board, 100), module: str(p.module, 100),
+          series: str(p.series), score: Number(p.score), max: Number(p.max), error: str(p.error, 100)
+        })).filter(p => p.max > 0 && p.score >= 0 && p.score <= p.max),
+        mistakes: (Array.isArray(d?.mistakes) ? d.mistakes : []).filter(isObj).map(m => ({
+          id: cleanId(m.id, 'm'), ref: str(m.ref), board: str(m.board, 100), topic: str(m.topic, 100),
+          error: str(m.error, 100), note: str(m.note, 2000), fix: str(m.fix, 2000), fixed: m.fixed === true,
+          image: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(str(m.image, Infinity)) ? m.image : null
+        }))
+      };
+    }
+
+    let dataReady = false; // stops changes being made before the account's data has loaded
+
+    function setBanner(text, canRetry = false) {
+      const el = document.getElementById('sync-banner');
+      document.getElementById('sync-banner-text').textContent = text;
+      document.getElementById('sync-retry').classList.toggle('hidden', !canRetry);
+      el.classList.toggle('hidden', !text);
+      el.classList.toggle('flex', Boolean(text));
+    }
+
+    function renderAll() { renderDashboard(); renderPapers(); renderMistakes(); }
+
+    function canEdit() {
+      if (!dataReady) showToast('Please wait for your data to load.');
+      return dataReady;
+    }
+
+    async function loadData() {
+      const owner = currentUser;
+      dataReady = false;
+      if (!isCloud()) {
+        appData = readLocal(storageKey());
+        dataReady = true;
+        await offerBrowserData(owner);
+        renderAll();
+        return;
+      }
+      setBanner('Loading your data...');
+      try {
+        const loaded = await fetchCloudData();
+        if (currentUser !== owner) return;
+        appData = loaded;
+        dataReady = true;
+        setBanner('');
+        renderAll();
+      } catch (err) {
+        if (currentUser !== owner) return;
+        setBanner('Your data could not be loaded. Nothing has been lost.', true);
+        return;
+      }
+      await offerBrowserData(owner);
+    }
+
+    function readLocal(key) {
+      try { return normalizeData(JSON.parse(localStorage.getItem(key) || '{}')); } catch (e) { return emptyData(); }
+    }
+
+    // ---------- Supabase ----------
+    const PHOTO_BUCKET = 'question-photos';
+    const check = ({ data, error }) => { if (error) throw error; return data; };
+
+    const paperToRow = p => ({
+      id: p.id, paper_date: isRealDate(p.date) ? p.date : null, board: p.board, module: p.module,
+      series: p.series, score: p.score, max_score: p.max, error_type: p.error
+    });
+    const mistakeToRow = m => ({
+      id: m.id, ref: m.ref, board: m.board, topic: m.topic, error_type: m.error,
+      note: m.note, fix: m.fix, fixed: m.fixed, image_path: m.imagePath || null
+    });
+    function isRealDate(v) {
+      const d = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + 'T00:00:00Z') : null;
+      return Boolean(d && !isNaN(d) && d.toISOString().startsWith(v));
+    }
+
+    async function fetchRows(table) {
+      const rows = [];
+      for (let from = 0; ; from += 500) {
+        const page = check(await supabaseClient.from(table).select('*')
+          .order('created_at', { ascending: false }).order('id').range(from, from + 499));
+        rows.push(...page);
+        if (page.length < 500) return rows;
+      }
+    }
+
+    // Photos are private, so the page asks for temporary links that work for 12 hours.
+    async function photoLinks(paths) {
+      const links = {};
+      for (let i = 0; i < paths.length; i += 100) {
+        const { data } = await supabaseClient.storage.from(PHOTO_BUCKET).createSignedUrls(paths.slice(i, i + 100), 12 * 3600);
+        (data || []).forEach(d => { if (d.signedUrl) links[d.path] = d.signedUrl; });
+      }
+      return links;
+    }
+
+    async function fetchCloudData() {
+      const [papers, mistakes] = await Promise.all([fetchRows('papers'), fetchRows('mistakes')]);
+      const links = await photoLinks(mistakes.map(m => m.image_path).filter(Boolean));
+      return {
+        papers: papers.map(p => ({
+          id: p.id, date: p.paper_date || '', board: p.board, module: p.module, series: p.series,
+          score: Number(p.score), max: Number(p.max_score), error: p.error_type
+        })),
+        mistakes: mistakes.map(m => ({
+          id: m.id, ref: m.ref, board: m.board, topic: m.topic, error: m.error_type, note: m.note, fix: m.fix,
+          fixed: m.fixed, imagePath: m.image_path, image: links[m.image_path] || null
+        }))
+      };
+    }
+
+    async function uploadPhoto(dataUrl, userId) {
+      const [, type, base64] = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(dataUrl);
+      const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+      const path = `${userId}/${crypto.randomUUID()}.${type.split('/')[1]}`;
+      check(await supabaseClient.storage.from(PHOTO_BUCKET).upload(path, new Blob([bytes], { type }), { contentType: type }));
+      return path;
+    }
+
+    async function removePhotos(paths) {
+      const list = paths.filter(Boolean);
+      for (let i = 0; i < list.length; i += 100) {
+        try { await supabaseClient.storage.from(PHOTO_BUCKET).remove(list.slice(i, i + 100)); } catch (e) {}
+      }
+    }
+
+    // Saves one mistake and its photo. If the row can't be saved, the photo is removed again.
+    async function saveMistakeOnline(m, userId) {
+      const imagePath = m.image ? await uploadPhoto(m.image, userId) : null;
+      const { error } = await supabaseClient.from('mistakes')
+        .upsert({ ...mistakeToRow({ ...m, imagePath }), user_id: userId }, { onConflict: 'user_id,id' });
+      if (error) { await removePhotos([imagePath]); throw error; }
+      return { ...m, imagePath };
+    }
+
+    // Adds a whole set of data. Items are sent oldest first so they keep their order.
+    async function saveAllOnline(data, userId) {
+      const papers = [...data.papers].reverse();
+      const stamp = Date.now() - (papers.length + data.mistakes.length);
+      if (papers.length) {
+        check(await supabaseClient.from('papers').upsert(
+          papers.map((p, i) => ({ ...paperToRow(p), user_id: userId, created_at: new Date(stamp + i).toISOString() })),
+          { onConflict: 'user_id,id' }));
+      }
+      for (const [i, m] of [...data.mistakes].reverse().entries()) {
+        setBanner(`Saving mistake ${i + 1} of ${data.mistakes.length}... Please keep this page open.`);
+        await saveMistakeOnline(m, userId);
+      }
+    }
+
+    // ---------- Data left in this browser by older versions or guest use ----------
+    async function offerBrowserData(owner) {
+      const sources = isCloud() ? [storageKey(), LEGACY_KEY, 'apexmaths_data_v5:guest'] : [LEGACY_KEY];
+      for (const key of sources) {
+        const declinedKey = `apexmaths_declined:${owner.id}:${key}`;
+        let old = emptyData();
+        try {
+          if (!localStorage.getItem(key) || localStorage.getItem(declinedKey)) continue;
+          old = readLocal(key);
+        } catch (e) { continue; }
+        if (key === LEGACY_KEY) {
+          old.papers = old.papers.filter(p => !SAMPLE_IDS.includes(p.id));
+          old.mistakes = old.mistakes.filter(m => !SAMPLE_IDS.includes(m.id));
+        }
+        const total = old.papers.length + old.mistakes.length;
+        if (!total) continue;
+        const mine = key === storageKey();
+        const message = mine
+          ? `This browser has ${total} item(s) you saved earlier.\n\nMove them online so you can use them on any device?`
+          : `This browser has ${total} saved item(s) from guest use or an older version.\n\nMove them into your account? Only choose OK if they are yours.`;
+        if (!confirm(message)) {
+          if (!mine) { try { localStorage.setItem(declinedKey, '1'); } catch (e) {} }
+          continue;
+        }
+        if (!isCloud()) { moveToGuest(key, old); continue; }
+        // Skip anything already online, so trying again never makes copies.
+        const have = new Set([...appData.papers, ...appData.mistakes].map(x => x.id));
+        const todo = { papers: old.papers.filter(p => !have.has(p.id)), mistakes: old.mistakes.filter(m => !have.has(m.id)) };
+        dataReady = false;
+        let moved = false;
+        try {
+          await saveAllOnline(todo, owner.id);
+          moved = true;
+          localStorage.removeItem(key); // only after everything is safely online
+        } catch (e) {}
+        if (currentUser !== owner) return;
+        try {
+          const loaded = await fetchCloudData();
+          if (currentUser !== owner) return;
+          appData = loaded;
+          dataReady = true;
+          setBanner('');
+          renderAll();
+        } catch (e) {
+          setBanner('Your data could not be loaded. Nothing has been lost.', true);
+          return;
+        }
+        if (!moved) { showToast('Some items could not be moved. They are still in this browser; refresh to try again.'); return; }
+        showToast(`${total} item(s) moved into your account!`);
+      }
+    }
+
+    function moveToGuest(key, old) {
+      const raw = localStorage.getItem(key);
+      const merged = { papers: [...old.papers, ...appData.papers], mistakes: [...old.mistakes, ...appData.mistakes] };
+      try {
+        localStorage.removeItem(key); // free the space first; photos may fill storage
+        localStorage.setItem(storageKey(), JSON.stringify(merged));
+        appData = merged;
+      } catch (e) {
+        try { localStorage.setItem(key, raw); } catch (e2) {}
+        showToast('Your older data could not be moved.');
+      }
+    }
+
+    // Saves a change for the current user: online for accounts, in the browser for guests.
+    // The page only changes once saving has worked. Returns true if it was saved.
+    async function save(online, apply) {
+      if (!canEdit()) return false;
+      const owner = currentUser;
+      if (!isCloud()) return commit(() => apply());
+      try {
+        const result = await online(owner.id);
+        if (currentUser !== owner) return false;
+        apply(result);
+        return true;
+      } catch (err) {
+        if (currentUser === owner) showToast('Not saved. Check your connection and try again.');
+        return false;
+      }
+    }
+
+    // Stops a form being sent twice while it is saving.
+    async function whileSaving(form, work) {
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try { await work(); } finally { btn.disabled = false; }
+    }
+
+    // Guest saving. Applies a change and saves it in this browser. If saving fails, the change is undone and false is returned.
+    function commit(change) {
+      const previous = { papers: appData.papers.map(p => ({ ...p })), mistakes: appData.mistakes.map(m => ({ ...m })) };
+      change();
+      try {
+        localStorage.setItem(storageKey(), JSON.stringify(appData));
+        return true;
+      } catch (e) {
+        appData = previous;
+        showToast('Not saved: browser storage is full. Export a backup, then delete some photo entries.');
+        return false;
+      }
+    }
+
+    // Shows a short message. action = { label, run } adds a button such as Undo.
+    let toastTimer = null;
+    function showToast(msg, action = null, ms = 4000) {
+      const el = document.getElementById('toast');
+      const hide = () => { el.classList.add('hidden'); el.classList.remove('flex'); };
+      const text = document.createElement('span');
+      text.textContent = msg;
+      el.replaceChildren(text);
+      if (action) {
+        const btn = document.createElement('button');
+        btn.textContent = action.label;
+        btn.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-white text-slate-900 dark:bg-slate-900 dark:text-white';
+        btn.onclick = () => { hide(); action.run(); };
+        el.appendChild(btn);
+      }
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hide, ms);
+    }
+
+    // ---------- Deleting, with a few seconds to undo ----------
+    // The item disappears straight away, but is only removed online once the Undo time has passed.
+    let pendingDelete = null;
+    const UNDO_MS = 7000;
+
+    function renderTable(table) { table === 'papers' ? renderPapers() : renderMistakes(); }
+
+    function deleteWithUndo(table, id, message) {
+      if (!canEdit()) return;
+      finishDelete();
+      const index = appData[table].findIndex(x => x.id === id);
+      if (index < 0) return;
+      const item = appData[table][index];
+      if (isCloud()) appData[table].splice(index, 1);
+      else if (!commit(() => appData[table].splice(index, 1))) return;
+      const pending = { table, item, index, owner: currentUser, selected: selectedMistakeIds.delete(id) };
+      pending.timer = setTimeout(() => { if (pendingDelete === pending) finishDelete(); }, UNDO_MS);
+      pendingDelete = pending;
+      renderTable(table);
+      showToast(message, { label: 'Undo', run: () => undoDelete(pending) }, UNDO_MS);
+    }
+
+    function putBack(p) {
+      const insert = () => appData[p.table].splice(Math.min(p.index, appData[p.table].length), 0, p.item);
+      if (p.owner.isGuest) { if (!commit(insert)) return false; } else insert();
+      if (p.selected) selectedMistakeIds.add(p.item.id);
+      renderTable(p.table);
+      return true;
+    }
+
+    function undoDelete(p) {
+      if (pendingDelete !== p) return;
+      clearTimeout(p.timer);
+      pendingDelete = null;
+      if (putBack(p)) showToast('Restored.');
+    }
+
+    async function finishDelete() {
+      const p = pendingDelete;
+      if (!p) return;
+      clearTimeout(p.timer);
+      pendingDelete = null;
+      if (p.owner.isGuest) return;
+      try {
+        check(await supabaseClient.from(p.table).delete().eq('id', p.item.id));
+        await removePhotos([p.item.imagePath]);
+      } catch (e) {
+        if (currentUser !== p.owner) return;
+        putBack(p);
+        showToast('Not deleted. Check your connection and try again.');
+      }
+    }
+
+    function typesetMath() {
+      const container = document.getElementById('printable-worksheet');
+      if (window.MathJax && typeof MathJax.typesetPromise === 'function' && container) {
+        MathJax.typesetPromise([container]).catch(() => {});
+      }
+    }
+
+    async function printWorksheetSafely() {
+      const container = document.getElementById('printable-worksheet');
+      if (window.MathJax && typeof MathJax.typesetPromise === 'function' && container) {
+        try { await MathJax.typesetPromise([container]); } catch (e) {}
+      }
+      // Online photos may still be loading
+      await Promise.race([
+        Promise.all([...container.querySelectorAll('img')].map(img => img.decode().catch(() => {}))),
+        new Promise(done => setTimeout(done, 8000))
+      ]);
+      setTimeout(() => window.print(), 150);
+    }
+
+    // ==================== AUTH ====================
+    function showScreen(name) {
+      const screens = { landing: 'landing', auth: 'auth-gate', app: 'main-app' };
+      Object.entries(screens).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        el.classList.toggle('hidden', key !== name);
+        if (key === 'auth') el.classList.toggle('flex', key === name);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function showAuth(mode) {
+      showScreen('auth');
+      switchAuthTab(mode);
+      if (!supabaseClient) setAuthStatus("Accounts aren't available right now. You can still try ApexMaths without one.", true);
+    }
+
+    async function leaveAuth() {
+      if (authMode === 'forgot') return switchAuthTab('signin');
+      if (authMode === 'reset') {
+        recovering = false;
+        try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) {}
+      }
+      showScreen('landing');
+    }
+
+    // Keeps people signed in after a refresh.
+    async function restoreSession() {
+      const linkError = linkInfo.get('error_description');
+      if (linkError) history.replaceState(null, '', location.pathname);
+      if (supabaseClient) {
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+          setTimeout(() => {
+            if (event === 'PASSWORD_RECOVERY') { recovering = true; showAuth('reset'); return; }
+            if (event === 'SIGNED_OUT' && currentUser && !currentUser.isGuest) leaveApp();
+            if (event === 'SIGNED_IN' && session && !currentUser && !recovering) enterApp(session.user);
+          }, 0);
+        });
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          if (recovering && data?.session) return showAuth('reset');
+          if (data?.session && !currentUser) return enterApp(data.session.user);
+        } catch (e) {}
+      }
+      if (currentUser) return;
+      if (recovering || linkError) {
+        const wasReset = recovering || linkInfo.get('error_code') === 'otp_expired';
+        recovering = false;
+        showAuth('signin');
+        setAuthStatus(wasReset
+          ? 'That link has expired or was already used. Try signing in, or choose "Forgot password?" for a new link.'
+          : "That link didn't work. Please try again.", true);
+        return;
+      }
+      let wasGuest = false;
+      try { wasGuest = sessionStorage.getItem('apexmaths_guest') === '1'; } catch (e) {}
+      if (wasGuest) enterGuestMode(); else showScreen('landing');
+    }
+
+    const AUTH_TEXT = {
+      signin: { title: 'Sign in', button: 'Sign in' },
+      signup: { title: 'Create your account', button: 'Create account' },
+      forgot: { title: 'Reset your password', button: 'Send reset link', help: "Enter your email and we'll send you a link to choose a new password." },
+      reset: { title: 'Choose a new password', button: 'Save new password', help: 'You will be signed in once it is saved.' }
+    };
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const $ = id => document.getElementById(id);
+      const text = AUTH_TEXT[mode];
+      $('auth-title').textContent = text.title;
+      $('auth-submit-btn').textContent = text.button;
+      $('auth-help').textContent = text.help || '';
+      $('auth-help').classList.toggle('hidden', !text.help);
+      $('auth-status').classList.add('hidden');
+
+      const normal = mode === 'signin' || mode === 'signup';
+      $('auth-tabs').classList.toggle('hidden', !normal);
+      $('auth-tabs').classList.toggle('flex', normal);
+      $('auth-guest').classList.toggle('hidden', !normal);
+      $('auth-forgot').classList.toggle('hidden', mode !== 'signin');
+      [['signin', 'Sign in'], ['signup', 'Create account']].forEach(([tab, label]) => {
+        const btn = $('auth-tab-' + tab);
+        btn.textContent = label;
+        btn.className = 'flex-1 py-2 text-sm font-semibold rounded-lg transition ' + (tab === mode
+          ? 'bg-white dark:bg-slate-900 shadow text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400');
+      });
+
+      // Hidden boxes are switched off so the browser doesn't ask for them
+      $('auth-email-wrap').classList.toggle('hidden', mode === 'reset');
+      $('auth-email').disabled = mode === 'reset';
+      $('auth-password-wrap').classList.toggle('hidden', mode === 'forgot');
+      $('auth-password').disabled = mode === 'forgot';
+      $('auth-password-hint').classList.toggle('hidden', mode === 'signin');
+      $('auth-password').value = '';
+      $('auth-password').autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
+      $('auth-password-label').textContent = mode === 'reset' ? 'New password' : 'Password';
+    }
+
+    function authErrorText(err) {
+      const msg = String(err?.message || '');
+      if (/invalid login credentials/i.test(msg)) return "That email and password don't match. Try again, or reset your password.";
+      if (/email not confirmed/i.test(msg)) return 'Please confirm your email first. Check your inbox and spam folder for the link.';
+      if (err?.status === 429 || /rate limit|too many/i.test(msg)) return 'Too many tries. Please wait a few minutes and try again.';
+      if (/fetch|network/i.test(msg)) return 'Could not connect. Check your internet and try again.';
+      return msg || 'Something went wrong. Please try again.';
+    }
+
+    function setAuthStatus(msg, isError = false) {
+      const el = document.getElementById('auth-status');
+      el.textContent = msg;
+      el.className = isError
+        ? 'mt-4 text-sm p-3 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20'
+        : 'mt-4 text-sm p-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20';
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      if (!supabaseClient) {
+        setAuthStatus("Accounts aren't available right now. You can still try ApexMaths without one.", true);
+        return;
+      }
+      const auth = supabaseClient.auth;
+      const mode = authMode;
+      await whileSaving(e.target, async () => {
+        try {
+          if (mode === 'signup') {
+            const { data, error } = await auth.signUp({ email, password, options: { emailRedirectTo: pageUrl } });
+            if (error) throw error;
+            if (data.session) enterApp(data.user);
+            else setAuthStatus('Almost done! Open the link we emailed you to confirm your account.');
+          } else if (mode === 'forgot') {
+            const { error } = await auth.resetPasswordForEmail(email, { redirectTo: pageUrl });
+            if (error) throw error;
+            setAuthStatus('If that email has an account, a reset link is on its way. Check your spam folder too.');
+          } else if (mode === 'reset') {
+            const { data, error } = await auth.updateUser({ password });
+            if (error) throw error;
+            recovering = false;
+            enterApp(data.user);
+            showToast('Your new password is saved.');
+          } else {
+            const { data, error } = await auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            enterApp(data.user);
+          }
+        } catch (err) {
+          setAuthStatus(authErrorText(err), true);
+        }
+      });
+    }
+
+    function enterGuestMode() {
+      try { sessionStorage.setItem('apexmaths_guest', '1'); } catch (e) {}
+      enterApp({ id: 'guest', email: 'Guest', isGuest: true });
+    }
+
+    function enterApp(user) {
+      if (currentUser?.id === user.id) return;
+      currentUser = user;
+      if (!user.isGuest) { try { sessionStorage.removeItem('apexmaths_guest'); } catch (e) {} }
+      resetWorkspace();
+      document.getElementById('auth-password').value = '';
+      document.getElementById('auth-status').classList.add('hidden');
+      showScreen('app');
+      applyBoard();
+      document.getElementById('user-badge').textContent = user.email || 'Student';
+      switchTab('dashboard');
+      loadData();
+    }
+
+    // Clears everything on screen that belongs to the previous user.
+    function resetWorkspace() {
+      appData = emptyData();
+      dataReady = false;
+      setBanner('');
+      selectedMistakeIds.clear();
+      generatedAiQuestions = [];
+      generatedCramTopics = [];
+      currentWorksheetMode = 'mistakes';
+      document.getElementById('printable-worksheet').innerHTML = '';
+      document.getElementById('dashboard-filter').value = 'ALL';
+      document.getElementById('paper-form').reset();
+      resetMistakeForm();
+      closeWorksheetModal();
+    }
+
+    function leaveApp() {
+      try { sessionStorage.removeItem('apexmaths_guest'); } catch (e) {}
+      currentUser = null;
+      if (pendingDelete) { clearTimeout(pendingDelete.timer); pendingDelete = null; }
+      resetWorkspace();
+      showScreen('landing');
+    }
+
+    async function signOut() {
+      await finishDelete();
+      if (supabaseClient && currentUser && !currentUser.isGuest) {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) await supabaseClient.auth.signOut({ scope: 'local' });
+      }
+      leaveApp();
+    }
+
+    // ==================== FIRST VISIT ====================
+    // The chosen exam board is kept with the account, or in this browser for guests.
+    function savedBoard() {
+      let board = '';
+      if (currentUser?.isGuest) { try { board = localStorage.getItem('apexmaths_board:guest') || ''; } catch (e) {} }
+      else board = currentUser?.user_metadata?.board || '';
+      return optionValues('p-board').includes(board) ? board : '';
+    }
+
+    function applyBoard() {
+      const board = savedBoard();
+      document.getElementById('ob-board').value = board;
+      if (!board) return;
+      document.getElementById('p-board').value = board;
+      if (!document.getElementById('m-board').dataset.edited) document.getElementById('m-board').value = board;
+    }
+
+    async function chooseBoard(board) {
+      if (!board) return;
+      const owner = currentUser;
+      try {
+        if (owner.isGuest) localStorage.setItem('apexmaths_board:guest', board);
+        else {
+          check(await supabaseClient.auth.updateUser({ data: { board } }));
+          owner.user_metadata = { ...owner.user_metadata, board };
+        }
+      } catch (e) { showToast('Not saved. Check your connection and try again.'); }
+      if (currentUser !== owner) return;
+      applyBoard();
+      renderOnboarding();
+    }
+
+    function goToForm(tab, fieldId) {
+      switchTab(tab);
+      const el = document.getElementById(fieldId);
+      el.scrollIntoView({ block: 'center' });
+      el.focus();
+    }
+
+    function renderOnboarding() {
+      const hasPaper = appData.papers.length > 0;
+      const hasMistake = appData.mistakes.length > 0;
+      const started = hasPaper || hasMistake;
+      const show = (id, on) => document.getElementById(id).classList.toggle('hidden', !on);
+      show('onboarding', dataReady && !(hasPaper && hasMistake));
+      show('dash-stats', dataReady && started);
+      [Boolean(savedBoard()), hasPaper, hasMistake].forEach((done, i) => {
+        const mark = document.getElementById(`ob-${i + 1}-mark`);
+        mark.textContent = done ? '✓' : i + 1;
+        mark.setAttribute('aria-label', done ? `Step ${i + 1} done` : `Step ${i + 1}`);
+        mark.className = 'shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-bold ' + (done
+          ? 'bg-emerald-600 text-white' : 'bg-brand-600/10 text-brand-600 dark:text-brand-400');
+      });
+    }
+
+    // ==================== NAV & THEME ====================
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = html.classList.contains('dark') ? '☀️' : '🌙';
+      renderDashboard();
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'papers', 'mistakes'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-white dark:bg-slate-800 shadow text-brand-600 dark:text-white transition'
+          : 'tab-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+      document.querySelectorAll('.bottom-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = 'bottom-btn py-2.5 flex flex-col items-center gap-1 text-xs font-semibold '
+          + (active ? 'text-brand-600 dark:text-brand-400' : 'text-slate-600 dark:text-slate-400');
+        if (active) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+      });
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'papers') renderPapers();
+      if (tab === 'mistakes') renderMistakes();
+    }
+
+    // ==================== PHOTO UPLOAD & AI AUTO-TAG ====================
+    let photoSeq = 0; // goes up whenever the photo changes, so a late AI reply can't fill the wrong form
+
+    function handleQuestionImageUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const seq = ++photoSeq;
+      const reader = new FileReader();
+      reader.onerror = () => showToast('That photo could not be read.');
+      reader.onload = ev => {
+        const img = new Image();
+        img.onerror = () => showToast('That image type is not supported. Try a JPG or PNG.');
+        img.onload = () => {
+          if (seq !== photoSeq) return;
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 900 / img.width, 1600 / img.height);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff'; // transparent PNGs would otherwise turn black
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingImageDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+
+          document.getElementById('pending-image-preview').src = pendingImageDataUrl;
+          document.getElementById('pending-image-preview-wrap').classList.remove('hidden');
+          document.getElementById('pending-image-preview-wrap').classList.add('flex');
+          autoAnalyzeImageWithAI(pendingImageDataUrl, seq);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPendingImage() {
+      photoSeq++;
+      pendingImageDataUrl = null;
+      document.getElementById('photo-upload-input').value = '';
+      document.getElementById('pending-image-preview').removeAttribute('src');
+      document.getElementById('pending-image-preview-wrap').classList.add('hidden');
+      document.getElementById('pending-image-preview-wrap').classList.remove('flex');
+    }
+
+    const AI_FIELDS = ['m-ref', 'm-board', 'm-topic', 'm-note', 'm-fix'];
+
+    function resetMistakeForm() {
+      document.getElementById('mistake-form').reset();
+      AI_FIELDS.forEach(id => delete document.getElementById(id).dataset.edited);
+      clearPendingImage();
+    }
+
+    const optionValues = id => [...document.getElementById(id).options].map(o => o.value);
+
+    // Fills a field from the AI, but never replaces something the student entered.
+    // Returns false if a dropdown has no matching option.
+    function fillFromAi(id, value) {
+      const el = document.getElementById(id);
+      if (!value || typeof value === 'object') return false;
+      if (el.dataset.edited) return true;
+      let v = String(value);
+      if (el.tagName === 'SELECT') {
+        v = optionValues(id).find(o => o.toLowerCase() === v.trim().toLowerCase());
+        if (!v) return false;
+      }
+      el.value = v;
+      return true;
+    }
+
+    async function autoAnalyzeImageWithAI(dataUrl, seq) {
+      const status = document.getElementById('ai-scan-status');
+      status.textContent = 'Scanning question photo with AI...';
+      try {
+        const parsed = await callAi({
+          action: 'scan_image',
+          mimeType: 'image/jpeg',
+          imageBase64: dataUrl.split(',')[1]
+        });
+        if (seq !== photoSeq) return;
+        fillFromAi('m-ref', parsed.ref);
+        fillFromAi('m-note', parsed.note);
+        fillFromAi('m-fix', parsed.fix);
+        const unsure = [];
+        if (!fillFromAi('m-board', parsed.board)) unsure.push('exam board');
+        if (!fillFromAi('m-topic', parsed.topic)) unsure.push('topic');
+        status.textContent = unsure.length
+          ? `Details filled in. Please choose the ${unsure.join(' and ')} and why you lost marks.`
+          : 'Details filled in. Check them, then choose why you lost marks.';
+        showToast('Question photo scanned by AI!');
+      } catch (err) {
+        if (seq !== photoSeq) return;
+        status.textContent = `Photo attached, but auto-fill didn't run. ${err.message || ''} You can fill in the details yourself.`;
+      }
+    }
+
+    // ==================== DASHBOARD ====================
+    function matchesBoardFilter(board, filter) {
+      if (filter === 'ALL') return true;
+      if (filter === 'GROUP_FM') return board.includes('Further Maths');
+      if (filter === 'GROUP_ADMISSIONS') return board === 'TMUA' || board === 'MAT / STEP';
+      if (filter === 'GROUP_MATHS') return !board.includes('Further Maths') && board !== 'TMUA' && board !== 'MAT / STEP';
+      return board === filter;
+    }
+
+    function renderDashboard() {
+      renderOnboarding();
+      const filter = document.getElementById('dashboard-filter').value;
+      const papers = appData.papers.filter(p => matchesBoardFilter(p.board, filter));
+      const mistakes = appData.mistakes.filter(m => matchesBoardFilter(m.board, filter));
+
+      document.getElementById('kpi-papers').textContent = papers.length;
+      const avg = papers.length ? (papers.reduce((s, p) => s + (p.score / p.max) * 100, 0) / papers.length) : 0;
+      document.getElementById('kpi-avg').textContent = avg.toFixed(1) + '%';
+      document.getElementById('kpi-mistakes').textContent = mistakes.length;
+      const fixedPct = mistakes.length ? (mistakes.filter(m => m.fixed).length / mistakes.length) * 100 : 0;
+      document.getElementById('kpi-fixed').textContent = Math.round(fixedPct) + '%';
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.15)';
+
+      const topicCounts = {};
+      mistakes.forEach(m => { topicCounts[m.topic] = (topicCounts[m.topic] || 0) + 1; });
+      const topicLabels = Object.keys(topicCounts);
+      const topicVals = Object.values(topicCounts);
+
+      if (topicChartInstance) topicChartInstance.destroy();
+      topicChartInstance = new Chart(document.getElementById('topicChart'), {
+        type: 'bar',
+        data: { labels: topicLabels.length ? topicLabels : ['No Data'], datasets: [{ label: 'Mistakes', data: topicVals.length ? topicVals : [0], backgroundColor: '#6366f1', borderRadius: 8 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { ticks: { color: textColor }, grid: { display: false } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } } }
+        }
+      });
+
+      const hasErrors = mistakes.length > 0;
+      const errTypes = ['Concept Gap', 'Algebra/Arithmetic Slip', 'Misread Question', 'Time Pressure'];
+      const errVals = errTypes.map(t => mistakes.filter(m => m.error === t).length);
+
+      if (errorChartInstance) errorChartInstance.destroy();
+      errorChartInstance = new Chart(document.getElementById('errorChart'), {
+        type: 'doughnut',
+        data: { labels: hasErrors ? errTypes : ['No mistakes logged yet'], datasets: [{ data: hasErrors ? errVals : [1], backgroundColor: hasErrors ? ['#f43f5e', '#f59e0b', '#6366f1', '#10b981'] : ['#94a3b8'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { tooltip: { enabled: hasErrors }, legend: { position: 'bottom', labels: { color: textColor, font: { size: 11 } } } } }
+      });
+    }
+
+    // ==================== PAPERS ====================
+    function addPaper(e) {
+      e.preventDefault();
+      const form = e.target;
+      const score = Number(document.getElementById('p-score').value);
+      const max = Number(document.getElementById('p-max').value);
+      if (score > max) { showToast('Score cannot be higher than the maximum marks.'); return; }
+      const paper = {
+        id: 'p' + crypto.randomUUID(),
+        date: document.getElementById('p-date').value,
+        board: document.getElementById('p-board').value,
+        module: document.getElementById('p-module').value,
+        series: document.getElementById('p-series').value.trim(),
+        score,
+        max,
+        error: document.getElementById('p-error').value
+      };
+      whileSaving(form, async () => {
+        const saved = await save(
+          async userId => check(await supabaseClient.from('papers').insert({ ...paperToRow(paper), user_id: userId })),
+          () => appData.papers.unshift(paper));
+        if (!saved) return; // form is kept so nothing is lost
+        form.reset();
+        applyBoard();
+        renderPapers();
+        showToast('Past paper logged!');
+      });
+    }
+
+    const deletePaper = id => deleteWithUndo('papers', id, 'Paper deleted.');
+
+    // Turns 2026-12-31 into the style used where the student lives, e.g. 31 Dec 2026
+    function niceDate(v) {
+      if (!isRealDate(v)) return v || 'No date';
+      return new Date(v + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    const DELETE_BTN = 'px-2 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400';
+
+    function renderPapers() {
+      const pct = p => ((p.score / p.max) * 100).toFixed(1);
+      document.getElementById('papers-tbody').innerHTML = appData.papers.map(p => `
+        <tr>
+          <td class="p-3.5 whitespace-nowrap">${esc(niceDate(p.date))}</td>
+          <td class="p-3.5 font-semibold">${esc(p.board)}</td>
+          <td class="p-3.5">${esc(p.module)}</td>
+          <td class="p-3.5">${esc(p.series)}</td>
+          <td class="p-3.5 whitespace-nowrap">${esc(p.score)} / ${esc(p.max)}</td>
+          <td class="p-3.5 font-bold text-brand-600 dark:text-brand-400">${pct(p)}%</td>
+          <td class="p-3.5">${esc(p.error)}</td>
+          <td class="p-3.5 text-right"><button onclick="deletePaper('${esc(p.id)}')" class="${DELETE_BTN}">Delete</button></td>
+        </tr>`).join('') || '<tr><td colspan="8" class="p-6 text-center text-slate-600 dark:text-slate-400">No papers yet. Log your first one above.</td></tr>';
+
+      document.getElementById('papers-cards').innerHTML = appData.papers.map(p => `
+        <li class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="flex justify-between items-start gap-4">
+            <div class="min-w-0 break-words">
+              <div class="font-bold">${esc(p.module)}</div>
+              <div class="text-sm text-slate-600 dark:text-slate-400">${esc(p.board)}, ${esc(p.series)}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xl font-extrabold text-brand-600 dark:text-brand-400">${pct(p)}%</div>
+              <div class="text-sm text-slate-600 dark:text-slate-400">${esc(p.score)} / ${esc(p.max)}</div>
+            </div>
+          </div>
+          <div class="mt-2 flex justify-between items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
+            <span>${esc(niceDate(p.date))}${p.error ? ` · ${esc(p.error)}` : ''}</span>
+            <button onclick="deletePaper('${esc(p.id)}')" class="${DELETE_BTN}">Delete</button>
+          </div>
+        </li>`).join('') || '<li class="p-6 text-center text-slate-600 dark:text-slate-400">No papers yet. Log your first one above.</li>';
+    }
+
+    // ==================== MISTAKES ====================
+    function addMistake(e) {
+      e.preventDefault();
+      const form = e.target;
+      const mistake = {
+        id: 'm' + crypto.randomUUID(),
+        ref: document.getElementById('m-ref').value.trim(),
+        board: document.getElementById('m-board').value,
+        topic: document.getElementById('m-topic').value,
+        error: document.getElementById('m-error').value,
+        note: document.getElementById('m-note').value.trim(),
+        fix: document.getElementById('m-fix').value.trim(),
+        fixed: false,
+        image: pendingImageDataUrl
+      };
+      whileSaving(form, async () => {
+        const saved = await save(
+          userId => saveMistakeOnline(mistake, userId),
+          online => appData.mistakes.unshift(online || mistake));
+        if (!saved) return; // form is kept so nothing is lost
+        resetMistakeForm();
+        applyBoard();
+        renderMistakes();
+        showToast('Mistake saved!');
+      });
+    }
+
+    async function toggleFixed(id) {
+      const m = appData.mistakes.find(x => x.id === id);
+      if (!m) return;
+      const fixed = !m.fixed;
+      await save(
+        async () => check(await supabaseClient.from('mistakes').update({ fixed }).eq('id', id)),
+        () => { const item = appData.mistakes.find(x => x.id === id); if (item) item.fixed = fixed; });
+      renderMistakes();
+    }
+
+    const deleteMistake = id => deleteWithUndo('mistakes', id, 'Mistake deleted.');
+
+    function toggleSelectMistake(id) {
+      if (selectedMistakeIds.has(id)) selectedMistakeIds.delete(id);
+      else selectedMistakeIds.add(id);
+      updateCompilerBar();
+    }
+
+    function selectAllUnfixed() {
+      appData.mistakes.forEach(m => { if (!m.fixed) selectedMistakeIds.add(m.id); });
+      renderMistakes();
+    }
+
+    function clearSelection() {
+      selectedMistakeIds.clear();
+      renderMistakes();
+    }
+
+    function updateCompilerBar() {
+      const bar = document.getElementById('compiler-bar');
+      const count = selectedMistakeIds.size;
+      document.getElementById('selected-count').textContent = count;
+      bar.classList.toggle('hidden', count === 0);
+      bar.classList.toggle('flex', count > 0);
+    }
+
+    function renderMistakes() {
+      updateCompilerBar();
+      const pick = (m, label) => `<label class="inline-flex items-center gap-2 py-2 cursor-pointer"><input type="checkbox" ${selectedMistakeIds.has(m.id) ? 'checked' : ''} onchange="toggleSelectMistake('${esc(m.id)}')" aria-label="Select ${esc(m.ref)}" class="w-5 h-5 accent-brand-600" />${label}</label>`;
+      const fixed = (m, label) => `<label class="inline-flex items-center gap-2 py-2 cursor-pointer"><input type="checkbox" ${m.fixed ? 'checked' : ''} onchange="toggleFixed('${esc(m.id)}')" aria-label="Mark ${esc(m.ref)} as fixed" class="w-5 h-5 accent-emerald-600" />${label}</label>`;
+      const photo = (m, size) => `<img src="${esc(m.image)}" class="${size} rounded-lg border border-slate-300 dark:border-slate-700" alt="Photo of ${esc(m.ref)}" />`;
+
+      document.getElementById('mistakes-tbody').innerHTML = appData.mistakes.map(m => `
+        <tr>
+          <td class="p-3.5">${pick(m, '')}</td>
+          <td class="p-3.5">${m.image ? photo(m, 'w-16 h-12 object-cover') : '<span class="text-slate-500 dark:text-slate-400">None</span>'}</td>
+          <td class="p-3.5"><div class="font-bold">${esc(m.ref)}</div><div class="text-slate-600 dark:text-slate-400">${esc(m.board)}</div></td>
+          <td class="p-3.5">${esc(m.topic)}</td>
+          <td class="p-3.5">${esc(m.error)}</td>
+          <td class="p-3.5 max-w-xs">${esc(m.note)}</td>
+          <td class="p-3.5 max-w-xs text-emerald-700 dark:text-emerald-400">${esc(m.fix)}</td>
+          <td class="p-3.5">${fixed(m, '')}</td>
+          <td class="p-3.5 text-right"><button onclick="deleteMistake('${esc(m.id)}')" class="${DELETE_BTN}">Delete</button></td>
+        </tr>`).join('') || '<tr><td colspan="9" class="p-6 text-center text-slate-600 dark:text-slate-400">No mistakes yet. Add your first one above.</td></tr>';
+
+      document.getElementById('mistakes-cards').innerHTML = appData.mistakes.map(m => `
+        <li class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 break-words">
+          <div class="font-bold">${esc(m.ref)}</div>
+          <div class="text-sm text-slate-600 dark:text-slate-400">${esc(m.topic)} · ${esc(m.error)}</div>
+          <div class="text-sm text-slate-600 dark:text-slate-400">${esc(m.board)}</div>
+          ${m.image ? `<div class="mt-3">${photo(m, 'max-h-64 max-w-full')}</div>` : ''}
+          <p class="mt-3 text-sm"><span class="font-semibold">What went wrong:</span> ${esc(m.note)}</p>
+          <p class="mt-2 text-sm text-emerald-700 dark:text-emerald-400"><span class="font-semibold">Remember:</span> ${esc(m.fix)}</p>
+          <div class="mt-3 pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-sm font-semibold">
+            ${pick(m, 'Select')}${fixed(m, 'Fixed')}
+            <button onclick="deleteMistake('${esc(m.id)}')" class="${DELETE_BTN}">Delete</button>
+          </div>
+        </li>`).join('') || '<li class="p-6 text-center text-slate-600 dark:text-slate-400">No mistakes yet. Add your first one above.</li>';
+    }
+
+    function getSelectedMistakes() { return appData.mistakes.filter(m => selectedMistakeIds.has(m.id)); }
+
+    // ==================== WORKSHEET COMPILER, AI PRACTICE & CRAM SHEET ====================
+    function openWorksheetModal() {
+      if (!selectedMistakeIds.size) return;
+      currentWorksheetMode = 'mistakes';
+      document.getElementById('ws-modal-title').textContent = 'Compiled Mistakes — PDF Worksheet';
+      document.getElementById('ws-toggle-key-wrap').classList.remove('hidden');
+      document.getElementById('ws-toggle-space-wrap').classList.remove('hidden');
+      refreshWorksheetView();
+      document.getElementById('worksheet-modal').classList.remove('hidden');
+    }
+
+    function closeWorksheetModal() { document.getElementById('worksheet-modal').classList.add('hidden'); }
+
+    function refreshWorksheetView() {
+      if (currentWorksheetMode === 'ai') renderAiWorksheetContent();
+      else if (currentWorksheetMode === 'cram') renderCramSheetContent();
+      else renderMistakeWorksheetContent();
+    }
+
+    function renderMistakeWorksheetContent() {
+      const items = getSelectedMistakes();
+      const includeKey = document.getElementById('ws-include-key').checked;
+      const includeSpace = document.getElementById('ws-include-space').checked;
+      const today = new Date().toLocaleDateString();
+      const uniqueTopics = [...new Set(items.map(i => i.topic))].join(' • ');
+
+      let html = `
+        <div class="border-b-2 border-slate-900 pb-4 mb-6 flex justify-between items-start">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">ApexMaths Revision Worksheet</h1>
+            <p class="text-xs text-slate-600 mt-1">Topics: ${esc(uniqueTopics)}</p>
+          </div>
+          <div class="text-right text-xs text-slate-600">
+            <div><strong>Date:</strong> ${today}</div>
+            <div><strong>Questions:</strong> ${items.length}</div>
+          </div>
+        </div>
+        <div class="space-y-6">
+          ${items.map((item, idx) => `
+            <div class="print-card border border-slate-300 rounded-xl p-4">
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-sm text-slate-900">Question ${idx + 1}: ${esc(item.ref)}</span>
+                <span class="text-xs font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">${esc(item.topic)} | ${esc(item.board)}</span>
+              </div>
+              ${item.image ? `<div class="my-3"><img src="${esc(item.image)}" class="print-img max-w-full rounded-lg border border-slate-200" alt="Question ${idx + 1}" /></div>` : ''}
+              <p class="text-xs text-slate-800 leading-relaxed"><strong>Summary / Error Note:</strong> ${esc(item.note)}</p>
+              ${includeSpace ? `<div class="mt-3 border-t border-dashed border-slate-300 pt-2"><div class="text-[10px] uppercase tracking-wider text-slate-400 mb-20">Working Space</div></div>` : ''}
+            </div>
+          `).join('')}
+        </div>`;
+
+      if (includeKey) {
+        html += `
+          <div class="page-break mt-10 pt-6 border-t-2 border-slate-900">
+            <h2 class="text-xl font-bold text-slate-900 mb-4">Revision Answer Key &amp; Rules to Remember</h2>
+            <div class="space-y-3">
+              ${items.map((item, idx) => `
+                <div class="print-card border border-slate-200 rounded-lg p-3 bg-slate-50">
+                  <div class="text-xs font-bold text-slate-900">Q${idx + 1} (${esc(item.ref)} — ${esc(item.topic)})</div>
+                  <div class="text-xs text-slate-700 mt-1"><strong>Error Type:</strong> ${esc(item.error)}</div>
+                  <div class="text-xs text-emerald-800 mt-1"><strong>Fix / Rule:</strong> ${esc(item.fix)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      }
+      document.getElementById('printable-worksheet').innerHTML = html;
+      typesetMath();
+    }
+
+    // Only these details are sent to the AI; the instructions themselves live on the server.
+    const forAi = list => list.map(({ board, topic, ref, error, note, fix }) => ({ board, topic, ref, error, note, fix }));
+
+    async function generateAiPracticeSheet() {
+      const items = getSelectedMistakes();
+      if (!items.length) return;
+      if (items.length > 10) { showToast('Please select 10 mistakes or fewer for one AI sheet.'); return; }
+
+      const btn = document.getElementById('btn-generate-ai');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Generating AI Practice Sheet...';
+      const requestedBy = currentUser;
+
+      try {
+        const reply = await callAi({ action: 'generate_sheet', mistakes: forAi(items) });
+        if (currentUser !== requestedBy) return; // signed out while waiting
+        generatedAiQuestions = asList(reply).filter(x => x && typeof x === 'object');
+        if (!generatedAiQuestions.length) throw new Error('The AI returned nothing usable. Please try again.');
+
+        currentWorksheetMode = 'ai';
+        document.getElementById('ws-modal-title').textContent = 'AI-Generated Practice Sheet — Export PDF';
+        document.getElementById('ws-toggle-key-wrap').classList.remove('hidden');
+        document.getElementById('ws-toggle-space-wrap').classList.remove('hidden');
+        refreshWorksheetView();
+        document.getElementById('worksheet-modal').classList.remove('hidden');
+        showToast('AI Practice Sheet generated!');
+      } catch (err) {
+        showToast(err.message || 'Failed to generate AI practice sheet.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    function renderAiWorksheetContent() {
+      const includeKey = document.getElementById('ws-include-key').checked;
+      const includeSpace = document.getElementById('ws-include-space').checked;
+      const today = new Date().toLocaleDateString();
+
+      let html = `
+        <div class="border-b-2 border-slate-900 pb-4 mb-6 flex justify-between items-start">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">ApexMaths AI Practice Sheet</h1>
+            <p class="text-xs text-slate-600 mt-1">Custom exam-style questions generated from your selected mistakes</p>
+          </div>
+          <div class="text-right text-xs text-slate-600">
+            <div><strong>Date:</strong> ${today}</div>
+            <div><strong>Questions:</strong> ${generatedAiQuestions.length}</div>
+          </div>
+        </div>
+        <div class="space-y-6">
+          ${generatedAiQuestions.map((q, idx) => `
+            <div class="print-card border border-slate-300 rounded-xl p-4">
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-sm text-slate-900">Practice Question ${idx + 1}</span>
+                <span class="text-xs font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">${esc(q.topic)} | ${esc(q.difficulty || 'Exam Standard')}</span>
+              </div>
+              <p class="text-sm text-slate-900 leading-relaxed whitespace-pre-line">${esc(q.question)}</p>
+              ${includeSpace ? `<div class="mt-4 border-t border-dashed border-slate-300 pt-2"><div class="text-[10px] uppercase tracking-wider text-slate-400 mb-24">Working Space</div></div>` : ''}
+            </div>
+          `).join('')}
+        </div>`;
+
+      if (includeKey) {
+        html += `
+          <div class="page-break mt-10 pt-6 border-t-2 border-slate-900">
+            <h2 class="text-xl font-bold text-slate-900 mb-4">Mark Scheme &amp; Worked Solutions</h2>
+            <div class="space-y-4">
+              ${generatedAiQuestions.map((q, idx) => `
+                <div class="print-card border border-slate-200 rounded-lg p-4 bg-slate-50">
+                  <div class="text-xs font-bold text-slate-900 mb-1">Question ${idx + 1} — ${esc(q.topic)}</div>
+                  <div class="text-xs text-slate-800 whitespace-pre-line leading-relaxed">${esc(q.solution)}</div>
+                  ${q.tip ? `<div class="text-xs text-emerald-800 mt-2"><strong>Examiner Tip:</strong> ${esc(q.tip)}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      }
+      document.getElementById('printable-worksheet').innerHTML = html;
+      typesetMath();
+    }
+
+    // ==================== SMART 2-PAGE PRE-EXAM CRAM SHEET ====================
+    async function generateCramSheet() {
+      const unfixed = appData.mistakes.filter(m => !m.fixed);
+      if (!unfixed.length) {
+        showToast('You have no unfixed mistakes to build a sheet from.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-cram-sheet');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Building Cram Sheet...';
+      const requestedBy = currentUser;
+
+      try {
+        const reply = await callAi({ action: 'cram_sheet', mistakes: forAi(unfixed.slice(0, 40)) });
+        if (currentUser !== requestedBy) return; // signed out while waiting
+        generatedCramTopics = asList(reply).filter(x => x && typeof x === 'object');
+        if (!generatedCramTopics.length) throw new Error('The AI returned nothing usable. Please try again.');
+
+        currentWorksheetMode = 'cram';
+        document.getElementById('ws-modal-title').textContent = '2-Page Pre-Exam Cram Sheet — Ready to Print';
+        document.getElementById('ws-toggle-key-wrap').classList.add('hidden');
+        document.getElementById('ws-toggle-space-wrap').classList.add('hidden');
+        refreshWorksheetView();
+        document.getElementById('worksheet-modal').classList.remove('hidden');
+        showToast('Pre-Exam Cram Sheet ready!');
+      } catch (err) {
+        showToast(err.message || 'Failed to build Cram Sheet.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    function renderCramSheetContent() {
+      const today = new Date().toLocaleDateString();
+      const unfixedCount = appData.mistakes.filter(m => !m.fixed).length;
+
+      const html = `
+        <div class="border-b-2 border-slate-900 pb-2.5 mb-3.5 flex justify-between items-end">
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight text-slate-900">ApexMaths Pre-Exam Cram Sheet</h1>
+            <p class="text-[11px] text-slate-600 mt-0.5">
+              Personalized Formulas, Traps &amp; Golden Rules from your ${unfixedCount} unfixed mistake(s)
+            </p>
+          </div>
+          <div class="text-right text-[10px] leading-snug text-slate-600">
+            <div><strong>Generated:</strong> ${today}</div>
+            <div><strong>Topics:</strong> ${generatedCramTopics.length} (Weakest First)</div>
+          </div>
+        </div>
+
+        <div class="cram-grid grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+          ${generatedCramTopics.map((t, idx) => `
+            <div class="print-card border border-slate-300 rounded-xl p-3 bg-white flex flex-col gap-2">
+              <!-- Topic Header -->
+              <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-1.5">
+                <span class="font-extrabold text-[12px] text-slate-900">${idx + 1}. ${esc(t.topic)}</span>
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 uppercase tracking-wide whitespace-nowrap">
+                  ${esc(t.priority || 'Priority')}
+                </span>
+              </div>
+
+              <!-- Must-Know Formulas (Centered Display Cards) -->
+              <div>
+                <div class="text-[9.5px] font-bold uppercase tracking-wider text-indigo-700 mb-1">Must-Know Formulas</div>
+                <div class="space-y-1.5">
+                  ${asList(t.formulas).map(f => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-900 text-center leading-relaxed overflow-x-auto">
+                      ${esc(f)}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Common Traps -->
+              <div>
+                <div class="text-[9.5px] font-bold uppercase tracking-wider text-rose-700 mb-1">Common Traps</div>
+                <ul class="list-disc pl-4 text-[10.5px] text-slate-800 space-y-1 leading-snug">
+                  ${asList(t.traps).map(tr => `<li>${esc(tr)}</li>`).join('')}
+                </ul>
+              </div>
+
+              <!-- Golden Rules -->
+              <div>
+                <div class="text-[9.5px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Golden Rules</div>
+                <ul class="list-disc pl-4 text-[10.5px] text-slate-800 space-y-1 leading-snug">
+                  ${asList(t.rules).map(r => `<li>${esc(r)}</li>`).join('')}
+                </ul>
+              </div>
+
+              <!-- 10-Sec Check -->
+              ${t.sanityCheck ? `
+                <div class="mt-0.5 pt-1.5 border-t border-dashed border-slate-300 text-[10px] text-slate-700 leading-snug">
+                  <strong class="text-slate-900">10-Sec Check:</strong> ${esc(t.sanityCheck)}
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>`;
+
+      document.getElementById('printable-worksheet').innerHTML = html;
+      typesetMath();
+    }
+
+    // ==================== EXPORT / IMPORT ====================
+    // Online photos are downloaded into the backup, so it still works if the account is gone.
+    async function photoAsDataUrl(path) {
+      const blob = check(await supabaseClient.storage.from(PHOTO_BUCKET).download(path));
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function exportData() {
+      if (!canEdit()) return;
+      const owner = currentUser;
+      const backup = { papers: appData.papers, mistakes: [] };
+      let missing = 0;
+      if (appData.mistakes.some(m => m.imagePath)) showToast('Preparing your backup...');
+      for (const { imagePath, ...m } of [...appData.mistakes]) {
+        if (imagePath) {
+          try { m.image = await photoAsDataUrl(imagePath); } catch (e) { m.image = null; missing++; }
+        }
+        backup.mistakes.push(m);
+      }
+      if (currentUser !== owner) return;
+      if (missing) showToast(`${missing} photo(s) could not be included in this backup.`);
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'apexmaths-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Replaces an account's data. New items are saved before old ones are removed,
+    // so a lost connection can't wipe the account.
+    async function replaceOnline(data, userId) {
+      const oldPhotos = appData.mistakes.map(m => m.imagePath);
+      await saveAllOnline(data, userId);
+      const removeMissing = async (table, oldItems, newItems) => {
+        const keep = new Set(newItems.map(x => x.id));
+        const gone = oldItems.map(x => x.id).filter(id => !keep.has(id));
+        for (let i = 0; i < gone.length; i += 100) {
+          check(await supabaseClient.from(table).delete().in('id', gone.slice(i, i + 100)));
+        }
+      };
+      await removeMissing('papers', appData.papers, data.papers);
+      await removeMissing('mistakes', appData.mistakes, data.mistakes);
+      await removePhotos(oldPhotos);
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        if (!canEdit()) return;
+        const owner = currentUser;
+        await finishDelete();
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed?.papers) || !Array.isArray(parsed?.mistakes)) { showToast('This is not an ApexMaths backup.'); return; }
+          const cleaned = normalizeData(parsed);
+          const skipped = parsed.papers.length + parsed.mistakes.length - cleaned.papers.length - cleaned.mistakes.length;
+          if (appData.papers.length + appData.mistakes.length &&
+              !confirm('Importing replaces everything currently saved in this account. Continue?')) return;
+          if (isCloud()) {
+            dataReady = false;
+            let imported = false;
+            try { await replaceOnline(cleaned, owner.id); imported = true; } catch (err) {}
+            if (currentUser !== owner) return;
+            await loadData();
+            if (!imported) { showToast('The import did not finish. Check your connection and import it again.'); return; }
+          } else if (!commit(() => { appData = cleaned; })) return;
+          selectedMistakeIds.clear();
+          renderAll();
+          showToast(skipped ? `Backup imported. ${skipped} invalid item(s) skipped.` : 'Backup imported successfully!');
+        } catch (err) { showToast('That file is not an ApexMaths backup.'); }
+      };
+      reader.readAsText(file);
+      e.target.value = ''; // lets the same file be chosen again
+    }
+
+    AI_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        if (el.value) el.dataset.edited = '1'; else delete el.dataset.edited;
+      });
+    });
+    restoreSession();
+  </script>
+</body>
+</html>
