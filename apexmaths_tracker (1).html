@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexMaths Tracker — A-Level Maths, Further Maths & TMUA</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-indigo-500/30">
+
+  <!-- ================= AUTH GATE (LOGIN / SIGN UP) ================= -->
+  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-md my-auto fade-in">
+      <!-- Brand Header -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-500 flex items-center justify-center shadow-xl shadow-indigo-500/30 text-white font-extrabold text-2xl mb-3">
+          ∑
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">ApexMaths Tracker</h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">A-Level Maths · Further Maths · TMUA / MAT / STEP</p>
+      </div>
+
+      <!-- Auth Card -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-6 space-y-5">
+        <!-- Demo Mode Badge -->
+        <div id="demoBanner" class="px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] leading-relaxed flex items-start gap-2">
+          <span class="text-sm leading-none mt-0.5">⚡</span>
+          <span><strong>Local Demo Mode Active:</strong> Supabase placeholders detected. Sign in with any email/password to create a local profile, or continue as Guest.</span>
+        </div>
+
+        <!-- Tab Toggle -->
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-950/80 border border-slate-800">
+          <button type="button" id="authTabSignIn" onclick="setAuthMode('signin')" class="py-2 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+            Sign In
+          </button>
+          <button type="button" id="authTabSignUp" onclick="setAuthMode('signup')" class="py-2 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+            Create Account
+          </button>
+        </div>
+
+        <!-- Error / Info Message -->
+        <div id="authError" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs"></div>
+
+        <!-- Form -->
+        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div>
+            <label for="authEmail" class="block text-xs font-medium text-slate-300 mb-1.5">Email Address</label>
+            <input id="authEmail" type="email" required placeholder="student@example.com" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="authPassword" class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+            <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25 transition-all">
+            Sign In
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="relative flex items-center justify-center">
+          <div class="border-t border-slate-800 w-full"></div>
+          <span class="px-3 text-[11px] uppercase tracking-wider text-slate-500 bg-slate-900">or</span>
+          <div class="border-t border-slate-800 w-full"></div>
+        </div>
+
+        <!-- Guest Button -->
+        <button type="button" onclick="continueAsGuest()" class="w-full py-2.5 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-200 text-xs font-semibold transition-all">
+          Continue as Guest (Local Mode)
+        </button>
+
+        <!-- Collapsible Admin / Setup Info -->
+        <div class="pt-1 border-t border-slate-800/80">
+          <button type="button" onclick="toggleSetupInfo()" class="w-full flex items-center justify-between text-[11px] font-medium text-slate-400 hover:text-indigo-400 transition-colors py-1">
+            <span>Admin / Setup Info (Connect Supabase)</span>
+            <span id="setupChevron">▾</span>
+          </button>
+          <div id="setupInfoBox" class="hidden mt-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 leading-relaxed space-y-1.5">
+            <p>To enable real user accounts & see sign-ups in your dashboard:</p>
+            <ol class="list-decimal list-inside space-y-1 text-slate-300">
+              <li>Create a free project at <strong>supabase.com</strong>.</li>
+              <li>Go to <strong>Project Settings → API Keys</strong>.</li>
+              <li>Paste your <strong>Project URL</strong> &amp; <strong>Publishable (anon) Key</strong> into <code class="text-indigo-400">SUPABASE_URL</code> and <code class="text-indigo-400">SUPABASE_ANON_KEY</code> near the top of the <code class="text-indigo-400">&lt;script&gt;</code> in <code class="text-indigo-400">index.html</code>.</li>
+            </ol>
+            <p class="text-slate-500 pt-1">View registered users anytime in Supabase → <strong>Authentication → Users</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APP SHELL ================= -->
+  <div id="appShell" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/75 backdrop-blur-xl z-30">
+      <div class="px-6 py-5 flex items-center gap-3 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white font-extrabold text-lg">
+          ∑
+        </div>
+        <div>
+          <div class="font-bold text-base tracking-tight leading-none">ApexMaths</div>
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">Maths · Further · TMUA</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-5 space-y-1.5" id="desktopNav">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          Dashboard
+        </button>
+        <button data-tab="papers" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Paper Log
+        </button>
+        <button data-tab="mistakes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Mistake Vault
+        </button>
+        <button data-tab="prompts" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          AI Prompt Lab
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer Utilities -->
+      <div class="p-4 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="exportData()" class="px-2.5 py-2 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            Export JSON
+          </button>
+          <button onclick="document.getElementById('importFile').click()" class="px-2.5 py-2 rounded-lg text-[11px] font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            Import JSON
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="resetSampleData()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors">
+            Reset Sample
+          </button>
+          <button onclick="openConfirmClear()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">
+            Clear All
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Hidden File Input for JSON Import -->
+    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
+
+    <!-- Main Content Column -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen">
+
+      <!-- Top Navigation Bar (User Email + Sign Out + Theme Toggle) -->
+      <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800">
+        <div class="px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+          <!-- Mobile Brand -->
+          <div class="flex items-center gap-2.5 lg:hidden">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white font-extrabold text-sm">∑</div>
+            <span class="font-bold text-sm tracking-tight">ApexMaths</span>
+          </div>
+
+          <!-- Desktop Breadcrumb / Status -->
+          <div class="hidden lg:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="modeBadge">Local Mode</span>
+          </div>
+
+          <!-- Right Controls: User Email, Sign Out, Theme -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <span id="navUserEmail" class="hidden sm:inline-block px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 max-w-[200px] truncate">
+              guest@local
+            </span>
+            <button id="themeToggle" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
+              <span class="theme-label">Light</span>
+            </button>
+            <button onclick="handleSignOut()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Tabs -->
+        <div class="lg:hidden px-2 pb-2 flex gap-1 overflow-x-auto" id="mobileNav">
+          <button data-tab="dashboard" class="nav-btn-m flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-medium transition-all">Dashboard</button>
+          <button data-tab="papers" class="nav-btn-m flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-medium transition-all">Paper Log</button>
+          <button data-tab="mistakes" class="nav-btn-m flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-medium transition-all">Mistakes</button>
+          <button data-tab="prompts" class="nav-btn-m flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-medium transition-all">AI Lab</button>
+        </div>
+      </header>
+
+      <!-- Page Container -->
+      <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ================= VIEW 1: DASHBOARD ================= -->
+        <section id="view-dashboard" class="view-section fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Analytics Dashboard</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Track A-Level Maths, Further Maths, and admissions test performance in one place.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="dashboardBoardFilter" class="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">Filter:</label>
+              <select id="dashboardBoardFilter" onchange="renderDashboard()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"></select>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Papers Completed</span>
+                <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm">📄</span>
+              </div>
+              <div id="kpiPapers" class="text-3xl font-bold mt-3 tracking-tight">0</div>
+              <div id="kpiPapersSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">All logged sessions</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Average Score</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">📈</span>
+              </div>
+              <div id="kpiAvg" class="text-3xl font-bold mt-3 tracking-tight">0%</div>
+              <div class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1">Target: 85%+ for A*</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mistakes Logged</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm">⚠️</span>
+              </div>
+              <div id="kpiMistakes" class="text-3xl font-bold mt-3 tracking-tight">0</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">In Mistake Vault</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mistakes Fixed</span>
+                <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm">✅</span>
+              </div>
+              <div class="flex items-baseline gap-2 mt-3">
+                <div id="kpiFixedPct" class="text-3xl font-bold tracking-tight">0%</div>
+                <span id="kpiFixedCount" class="text-xs text-slate-500 dark:text-slate-400">(0/0)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+                <div id="kpiFixedBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-sm font-semibold">Mistakes by Topic</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Highest-frequency weak spots across Maths &amp; Further Maths</p>
+                </div>
+                <button onclick="switchTab('mistakes')" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Open Vault →</button>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="topicsChart"></canvas>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="mb-4">
+                <h2 class="text-sm font-semibold">Error Type Breakdown</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Root causes of dropped marks</p>
+              </div>
+              <div class="relative h-72 w-full flex items-center justify-center">
+                <canvas id="errorChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: PAPER LOG ================= -->
+        <section id="view-papers" class="view-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Paper Log</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Record Maths, Further Maths, and admissions test papers.</p>
+            </div>
+            <button onclick="openPaperModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-lg shadow-indigo-500/20 transition-all">
+              <span>+ Log New Paper</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="paperSearch" oninput="renderPapers()" type="text" placeholder="Search by year, series, module, or grade..." class="flex-1 px-4 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="paperBoardFilter" onchange="renderPapers()" class="px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/40">
+                    <th class="py-3.5 px-4">Date</th>
+                    <th class="py-3.5 px-4">Exam Board</th>
+                    <th class="py-3.5 px-4">Paper / Module</th>
+                    <th class="py-3.5 px-4">Series</th>
+                    <th class="py-3.5 px-4 text-center">Timed</th>
+                    <th class="py-3.5 px-4 text-right">Score</th>
+                    <th class="py-3.5 px-4 text-center">%</th>
+                    <th class="py-3.5 px-4 text-center">Grade</th>
+                    <th class="py-3.5 px-4">Top Mistake</th>
+                    <th class="py-3.5 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="paperTableBody" class="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-sm"></tbody>
+              </table>
+            </div>
+            <div id="paperEmpty" class="hidden py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+              No papers match your filter. Click <strong>"+ Log New Paper"</strong> to add one.
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: MISTAKE VAULT ================= -->
+        <section id="view-mistakes" class="view-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Mistake Vault</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Turn dropped marks into repeatable rules. Check items off once mastered.</p>
+            </div>
+            <button onclick="openMistakeModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-lg shadow-emerald-500/20 transition-all">
+              <span>+ Log Mistake</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col lg:flex-row gap-3">
+            <input id="mistakeSearch" oninput="renderMistakes()" type="text" placeholder="Search paper ref, topic, or rule..." class="flex-1 px-4 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="flex flex-wrap gap-2">
+              <select id="mistakeTopicFilter" onchange="renderMistakes()" class="px-3 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              <select id="mistakeErrorFilter" onchange="renderMistakes()" class="px-3 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+              <div class="inline-flex rounded-xl p-1 bg-slate-200/70 dark:bg-slate-800">
+                <button onclick="setMistakeStatus('ALL')" data-status="ALL" class="status-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">All</button>
+                <button onclick="setMistakeStatus('UNFIXED')" data-status="UNFIXED" class="status-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Unfixed</button>
+                <button onclick="setMistakeStatus('FIXED')" data-status="FIXED" class="status-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Fixed</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="mistakeList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          <div id="mistakeEmpty" class="hidden py-12 text-center text-sm text-slate-500 dark:text-slate-400 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+            No mistakes match your filter.
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: AI PROMPT LAB ================= -->
+        <section id="view-prompts" class="view-section hidden fade-in space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">AI Prompt Lab</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">One-click copy prompts built for A-Level Maths, Further Maths proofs, and TMUA shortcuts.</p>
+          </div>
+          <div id="promptGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: LOG NEW PAPER ================= -->
+  <div id="paperModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">Log New Paper</h3>
+        <button onclick="closeModal('paperModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
+      </div>
+      <form id="paperForm" onsubmit="savePaper(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Date</label>
+            <input type="date" id="pDate" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Exam Board</label>
+            <select id="pBoard" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Paper / Module</label>
+            <select id="pModule" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Year &amp; Series</label>
+            <input type="text" id="pSeries" required placeholder="e.g., 2025 May/June" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Raw Score</label>
+            <input type="number" id="pRaw" min="0" step="0.5" required placeholder="64" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Max Marks</label>
+            <input type="number" id="pMax" min="1" step="0.5" required placeholder="75" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Grade</label>
+            <input type="text" id="pGrade" placeholder="A*" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Timed?</label>
+            <select id="pTimed" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Top Mistake Reason</label>
+            <select id="pReason" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('paperModal')" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md">Save Paper</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: LOG MISTAKE ================= -->
+  <div id="mistakeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">Log Mistake</h3>
+        <button onclick="closeModal('mistakeModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
+      </div>
+      <form id="mistakeForm" onsubmit="saveMistake(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Paper Ref</label>
+            <input type="text" id="mRef" required placeholder="e.g., 9FM0/01/J/24 Q8" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Exam Board</label>
+            <select id="mBoard" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Topic</label>
+            <select id="mTopic" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Error Type</label>
+            <select id="mError" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">What Went Wrong</label>
+          <textarea id="mWrong" rows="2" required placeholder="Missed the inductive hypothesis step when factoring k+1." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Rule / Fix to Remember</label>
+          <textarea id="mRule" rows="2" required placeholder="Always explicitly write 'Assume true for n = k' and state the final conclusion sentence." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="checkbox" id="mFixed" class="w-4 h-4 rounded accent-emerald-600" />
+          <label for="mFixed" class="text-sm font-medium">Already redone &amp; fixed</label>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('mistakeModal')" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md">Save Mistake</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CONFIRM CLEAR ALL ================= -->
+  <div id="clearModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 fade-in space-y-4">
+      <h3 class="text-base font-bold text-rose-600 dark:text-rose-400">Clear All Data?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300">This removes all logged papers and mistakes from this browser. Export a JSON backup first if you want to keep them.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('clearModal')" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+        <button onclick="confirmClearAll()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[60] pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toastMsg" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl"></div>
+  </div>
+
+  <script>
+    // ================== SUPABASE CONFIGURATION ==================
+    // Replace these placeholders with your real Supabase Project URL & Publishable (anon) Key
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+
+    const isDemoMode = SUPABASE_URL === 'YOUR_SUPABASE_URL' || SUPABASE_ANON_KEY === 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+    let supabaseClient = null;
+    if (!isDemoMode && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    // ================== STORAGE KEYS ==================
+    const STORAGE_KEY = 'apexmaths_tracker_v2';
+    const SESSION_KEY = 'apexmaths_session_v2';
+
+    // ================== EXAM BOARDS, MODULES & TOPICS ==================
+    const MATHS_BOARDS = [
+      'Edexcel (9MA0)',
+      'Edexcel IAL (XMA01 / YMA01)',
+      'AQA (7357)',
+      'OCR A (H240)',
+      'OCR B / MEI (H640)',
+      'CIE / Cambridge (9709)',
+      'WJEC / Eduqas'
+    ];
+
+    const FURTHER_BOARDS = [
+      'Edexcel Further Maths (9FM0)',
+      'Edexcel IAL Further Maths (YFM01)',
+      'AQA Further Maths (7367)',
+      'OCR A Further Maths (H245)',
+      'CIE Further Maths (9231)'
+    ];
+
+    const ADMISSIONS_BOARDS = ['TMUA', 'MAT / STEP'];
+
+    const ALL_BOARDS = [...MATHS_BOARDS, ...FURTHER_BOARDS, ...ADMISSIONS_BOARDS];
+
+    const MODULES = [
+      'Pure 1 / Core 1',
+      'Pure 2 / Core 2',
+      'Pure 3',
+      'Applied: Statistics',
+      'Applied: Mechanics',
+      'Combined Pure + Applied',
+      'Core Pure 1 / Further Pure 1',
+      'Core Pure 2 / Further Pure 2',
+      'Further Mechanics',
+      'Further Statistics',
+      'Decision Mathematics',
+      'TMUA Paper 1 (Applications)',
+      'TMUA Paper 2 (Reasoning)',
+      'Other / Full Mock'
+    ];
+
+    const ERROR_TYPES = [
+      'Concept Gap',
+      'Algebra/Arithmetic Slip',
+      'Misread Question',
+      'Time Pressure'
+    ];
+
+    const TOPICS = [
+      // Standard A-Level Maths
+      'Proof & Logic',
+      'Algebra & Functions',
+      'Coordinate Geometry',
+      'Sequences & Series',
+      'Trigonometry',
+      'Exponentials & Logarithms',
+      'Differentiation',
+      'Integration',
+      'Numerical Methods',
+      'Vectors',
+      'Differential Equations',
+      'Statistics: Probability & Distributions',
+      'Statistics: Hypothesis Testing',
+      'Mechanics: Kinematics & Forces',
+      'Mechanics: Moments & Projectiles',
+      // Further Maths
+      'Complex Numbers',
+      'Matrices & Transformations',
+      'Hyperbolic Functions',
+      'Polar Coordinates',
+      'Proof by Induction',
+      'Maclaurin & Taylor Series',
+      'Second-Order Differential Equations'
+    ];
+
+    const AI_PROMPTS = [
+      {
+        title: 'Socratic Hint Prompt',
+        badge: 'No Spoilers',
+        desc: 'Gets a single first-step hint so you actually build problem-solving skills instead of reading the full answer.',
+        text: `You are an expert A-Level Maths, Further Maths & TMUA tutor. Do NOT give me the full solution yet.\n1. Name the exact topic and key theorem/identity needed.\n2. Give me ONE small first-step hint.\n3. Wait for my reply before giving the next step.\n\n[Paste question or attach screenshot here]`
+      },
+      {
+        title: 'Similar Question Generator',
+        badge: 'Active Practice',
+        desc: 'Turns any missed question from your Mistake Vault into 3 fresh exam-style drills with full worked solutions.',
+        text: `Here is a question I recently got wrong:\n[Paste question here]\n\nGenerate 3 NEW practice questions testing the exact same underlying skill and trap, increasing in difficulty from Q1 to Q3. Put a clean divider before the full worked solutions and mark-scheme tips.`
+      },
+      {
+        title: 'TMUA Speed-Trick Prompt',
+        badge: 'Time Saver',
+        desc: 'Finds faster graphical, symmetry, or elimination shortcuts for non-calculator TMUA & MAT questions.',
+        text: `I solved this question using a long standard method:\n[Paste question and working]\n\nAct as a TMUA/MAT coach. Show me the FASTEST mental, graphical, symmetry, or boundary-case shortcut to solve this in under 2 minutes without a calculator. Explain why it works.`
+      },
+      {
+        title: 'Mark Scheme Examiner Prompt',
+        badge: 'Exam Technique',
+        desc: 'Grades your solution strictly against M1/A1/B1 mark scheme criteria and highlights dropped marks.',
+        text: `Act as a strict senior A-Level Maths / Further Maths examiner. Grade my working below using standard M1, A1, and B1 mark scheme criteria:\n1. Estimated score out of total marks.\n2. The exact line where marks were lost.\n3. How to write it cleanly for full accuracy and communication marks.\n\nQuestion:\n[Paste question]\nMy working:\n[Paste working]`
+      },
+      {
+        title: 'Further Maths Proof Checker',
+        badge: 'Further Maths',
+        desc: 'Audits Proof by Induction, Complex Numbers, and Second-Order Differential Equation proofs for logical gaps.',
+        text: `Act as a senior A-Level Further Mathematics examiner (9FM0 / 9231). Strictly audit my proof below for:\n1. Missing base-case verification or inductive hypothesis statement.\n2. Hidden division-by-zero, branch-cut, or domain errors (e.g., arg(z), sinh/cosh).\n3. Incomplete concluding statement.\n\nProof to check:\n[Paste your proof here]`
+      }
+    ];
+
+    const SAMPLE_PAPERS = [
+      { id: 'p1', date: '2026-11-18', board: 'Edexcel (9MA0)', module: 'Pure 1 / Core 1', series: '2024 June', timed: 'Yes', raw: 78, max: 100, grade: 'A', reason: 'Algebra/Arithmetic Slip' },
+      { id: 'p2', date: '2026-12-02', board: 'Edexcel Further Maths (9FM0)', module: 'Core Pure 1 / Further Pure 1', series: '2024 June', timed: 'Yes', raw: 61, max: 75, grade: 'A*', reason: 'Concept Gap' },
+      { id: 'p3', date: '2026-12-11', board: 'CIE Further Maths (9231)', module: 'Core Pure 2 / Further Pure 2', series: '2025 May/June', timed: 'Yes', raw: 58, max: 75, grade: 'A', reason: 'Algebra/Arithmetic Slip' },
+      { id: 'p4', date: '2026-12-19', board: 'TMUA', module: 'TMUA Paper 1 (Applications)', series: '2023 Specimen', timed: 'Yes', raw: 16, max: 20, grade: '8.0', reason: 'Time Pressure' },
+      { id: 'p5', date: '2026-12-27', board: 'CIE / Cambridge (9709)', module: 'Pure 3', series: '2025 Oct/Nov', timed: 'Yes', raw: 66, max: 75, grade: 'A*', reason: 'Misread Question' }
+    ];
+
+    const SAMPLE_MISTAKES = [
+      { id: 'm1', ref: '9FM0/01/J/24 Q6', board: 'Edexcel Further Maths (9FM0)', topic: 'Proof by Induction', error: 'Concept Gap', wrong: 'Skipped writing the explicit assumption sentence for n = k before proving n = k + 1.', rule: 'Always write: "Assume true for n = k, i.e., ..." and end with the full concluding sentence referencing the base case.', fixed: false },
+      { id: 'm2', ref: '9231/12/M/J/25 Q4', board: 'CIE Further Maths (9231)', topic: 'Matrices & Transformations', error: 'Algebra/Arithmetic Slip', wrong: 'Inverted the multiplication order (used AB instead of BA) when combining a shear and a rotation.', rule: 'Transformations apply right-to-left: apply A first, then B means matrix product BA.', fixed: true },
+      { id: 'm3', ref: '9FM0/02/J/24 Q9', board: 'Edexcel Further Maths (9FM0)', topic: 'Complex Numbers', error: 'Concept Gap', wrong: 'Plotted arg(z - 2i) = π/3 starting from the origin instead of (0, 2).', rule: 'Rewrite |z - z0| and arg(z - z0) so z0 is the exact starting point on the Argand diagram.', fixed: false },
+      { id: 'm4', ref: '9709/32/O/N/25 Q7', board: 'CIE / Cambridge (9709)', topic: 'Integration', error: 'Misread Question', wrong: 'Forgot to change upper and lower limits after applying u-substitution.', rule: 'Immediately rewrite both limits in terms of u on the same line as du/dx.', fixed: true },
+      { id: 'm5', ref: 'TMUA P1 2023 Q14', board: 'TMUA', topic: 'Proof & Logic', error: 'Time Pressure', wrong: 'Expanded a quartic fully instead of testing boundary cases x = 0 and x = 1.', rule: 'For TMUA multiple-choice questions, test simple values first to eliminate wrong options fast.', fixed: false },
+      { id: 'm6', ref: '9MA0/01/J/24 Q10', board: 'Edexcel (9MA0)', topic: 'Hyperbolic Functions', error: 'Algebra/Arithmetic Slip', wrong: 'Dropped the factor of 2 in the identity cosh(2x) = 2cosh²(x) - 1.', rule: 'Verify hyperbolic identities with Osborn’s rule (flip sign of any product of two sinhs).', fixed: false }
+    ];
+
+    // ================== STATE ==================
+    let state = { papers: [], mistakes: [] };
+    let currentUser = null;
+    let authMode = 'signin';
+    let mistakeStatusFilter = 'ALL';
+    let errorChartInstance = null;
+    let topicsChartInstance = null;
+
+    // ================== AUTH LOGIC ==================
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignIn = mode === 'signin';
+      document.getElementById('authTabSignIn').className = `py-2 rounded-lg text-xs font-semibold transition-all ${isSignIn ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('authTabSignUp').className = `py-2 rounded-lg text-xs font-semibold transition-all ${!isSignIn ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('authSubmitBtn').textContent = isSignIn ? 'Sign In' : 'Create Account';
+      hideAuthError();
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('authError');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function hideAuthError() {
+      document.getElementById('authError').classList.add('hidden');
+    }
+
+    function toggleSetupInfo() {
+      const box = document.getElementById('setupInfoBox');
+      const chev = document.getElementById('setupChevron');
+      const hidden = box.classList.toggle('hidden');
+      chev.textContent = hidden ? '▾' : '▴';
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      hideAuthError();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+
+      if (isDemoMode || !supabaseClient) {
+        currentUser = { email, mode: 'local-demo' };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        enterApp();
+        showToast(authMode === 'signup' ? 'Demo account created!' : 'Signed in (Local Mode)');
+        return;
+      }
+
+      try {
+        let res;
+        if (authMode === 'signup') {
+          res = await supabaseClient.auth.signUp({ email, password });
+        } else {
+          res = await supabaseClient.auth.signInWithPassword({ email, password });
+        }
+        if (res.error) {
+          showAuthError(res.error.message);
+          return;
+        }
+        currentUser = { email: res.data.user?.email || email, mode: 'supabase' };
+        enterApp();
+        showToast('Signed in with Supabase!');
+      } catch (err) {
+        showAuthError('Authentication failed. Check your Supabase credentials.');
+      }
+    }
+
+    function continueAsGuest() {
+      currentUser = { email: 'guest@local', mode: 'guest' };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      enterApp();
+      showToast('Continuing as Guest (Local Mode)');
+    }
+
+    async function handleSignOut() {
+      if (!isDemoMode && supabaseClient) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      document.getElementById('authGate').classList.remove('hidden');
+      document.getElementById('authForm').reset();
+      showToast('Signed out');
+    }
+
+    function enterApp() {
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('navUserEmail').textContent = currentUser?.email || 'guest@local';
+      document.getElementById('modeBadge').textContent = currentUser?.mode === 'supabase' ? 'Supabase Connected' : 'Local Mode';
+      switchTab('dashboard');
+    }
+
+    async function checkExistingSession() {
+      if (!isDemoMode && supabaseClient) {
+        document.getElementById('demoBanner').classList.add('hidden');
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          if (data?.session?.user) {
+            currentUser = { email: data.session.user.email, mode: 'supabase' };
+            enterApp();
+            return;
+          }
+        } catch (e) {}
+      } else {
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (saved) {
+          try {
+            currentUser = JSON.parse(saved);
+            enterApp();
+          } catch (e) {}
+        }
+      }
+    }
+
+    // ================== DATA & FILTER HELPERS ==================
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+          return;
+        } catch (e) {}
+      }
+      state = {
+        papers: JSON.parse(JSON.stringify(SAMPLE_PAPERS)),
+        mistakes: JSON.parse(JSON.stringify(SAMPLE_MISTAKES))
+      };
+      saveState();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function matchesBoardFilter(itemBoard, filterVal) {
+      if (filterVal === 'ALL') return true;
+      if (filterVal === 'ALL_MATHS') return MATHS_BOARDS.includes(itemBoard);
+      if (filterVal === 'ALL_FURTHER') return FURTHER_BOARDS.includes(itemBoard);
+      return itemBoard === filterVal;
+    }
+
+    function populateDropdowns() {
+      const filterOpts = `
+        <option value="ALL">All Boards</option>
+        <option value="ALL_MATHS">All Maths</option>
+        <option value="ALL_FURTHER">All Further Maths</option>
+        <optgroup label="A-Level Mathematics">
+          ${MATHS_BOARDS.map(b => `<option value="${b}">${b}</option>`).join('')}
+        </optgroup>
+        <optgroup label="A-Level Further Mathematics">
+          ${FURTHER_BOARDS.map(b => `<option value="${b}">${b}</option>`).join('')}
+        </optgroup>
+        <optgroup label="Admissions Tests">
+          ${ADMISSIONS_BOARDS.map(b => `<option value="${b}">${b}</option>`).join('')}
+        </optgroup>
+      `;
+      document.getElementById('dashboardBoardFilter').innerHTML = filterOpts;
+      document.getElementById('paperBoardFilter').innerHTML = filterOpts;
+
+      const boardSelectOpts = `
+        <optgroup label="A-Level Mathematics">
+          ${MATHS_BOARDS.map(b => `<option value="${b}">${b}</option>`).join('')}
+        </optgroup>
+        <optgroup label="A-Level Further Mathematics">
+          ${FURTHER_BOARDS.map(b => `<option value="${b}">${b}</option>`).join('')}
+        </optgroup>
+        <optgroup label="Admissions Tests">
+          ${ADMISSIONS_BOARDS.map(b => `<option value="${b}">${b}</option>`).join('')}
+        </optgroup>
+      `;
+      document.getElementById('pBoard').innerHTML = boardSelectOpts;
+      document.getElementById('mBoard').innerHTML = boardSelectOpts;
+
+      document.getElementById('pModule').innerHTML = MODULES.map(m => `<option value="${m}">${m}</option>`).join('');
+      document.getElementById('pReason').innerHTML = ERROR_TYPES.map(e => `<option value="${e}">${e}</option>`).join('');
+      document.getElementById('mError').innerHTML = ERROR_TYPES.map(e => `<option value="${e}">${e}</option>`).join('');
+      document.getElementById('mistakeErrorFilter').innerHTML = `<option value="ALL">All Error Types</option>` + ERROR_TYPES.map(e => `<option value="${e}">${e}</option>`).join('');
+
+      document.getElementById('mTopic').innerHTML = TOPICS.map(t => `<option value="${t}">${t}</option>`).join('');
+      document.getElementById('mistakeTopicFilter').innerHTML = `<option value="ALL">All Topics</option>` + TOPICS.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+
+    // ================== NAVIGATION ==================
+    function switchTab(tab) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+          active
+            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+        }`;
+      });
+
+      document.querySelectorAll('.nav-btn-m').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn-m flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+          active
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'papers') renderPapers();
+      if (tab === 'mistakes') renderMistakes();
+      if (tab === 'prompts') renderPrompts();
+    }
+
+    // ================== THEME ==================
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem('apexmaths_theme', isDark ? 'dark' : 'light');
+      document.querySelectorAll('.theme-label').forEach(el => el.textContent = isDark ? 'Light' : 'Dark');
+      if (!document.getElementById('view-dashboard').classList.contains('hidden')) renderDashboard();
+    }
+
+    // ================== DASHBOARD ==================
+    function renderDashboard() {
+      const filterVal = document.getElementById('dashboardBoardFilter').value;
+      const filteredPapers = state.papers.filter(p => matchesBoardFilter(p.board, filterVal));
+      const filteredMistakes = state.mistakes.filter(m => matchesBoardFilter(m.board, filterVal));
+
+      const totalPapers = filteredPapers.length;
+      const avgScore = totalPapers ? Math.round(filteredPapers.reduce((acc, p) => acc + (p.raw / p.max) * 100, 0) / totalPapers) : 0;
+      const totalMistakes = filteredMistakes.length;
+      const fixedCount = filteredMistakes.filter(m => m.fixed).length;
+      const fixedPct = totalMistakes ? Math.round((fixedCount / totalMistakes) * 100) : 0;
+
+      document.getElementById('kpiPapers').textContent = totalPapers;
+      document.getElementById('kpiPapersSub').textContent =
+        filterVal === 'ALL' ? 'Across all boards' :
+        filterVal === 'ALL_MATHS' ? 'A-Level Mathematics' :
+        filterVal === 'ALL_FURTHER' ? 'A-Level Further Maths' : filterVal;
+      document.getElementById('kpiAvg').textContent = `${avgScore}%`;
+      document.getElementById('kpiMistakes').textContent = totalMistakes;
+      document.getElementById('kpiFixedPct').textContent = `${fixedPct}%`;
+      document.getElementById('kpiFixedCount').textContent = `(${fixedCount}/${totalMistakes})`;
+      document.getElementById('kpiFixedBar').style.width = `${fixedPct}%`;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)';
+
+      // Bar Chart: Mistakes by Topic
+      const topicPairs = TOPICS.map(t => ({
+        topic: t,
+        count: filteredMistakes.filter(m => m.topic === t).length
+      })).filter(x => x.count > 0).sort((a, b) => b.count - a.count).slice(0, 8);
+
+      if (topicsChartInstance) topicsChartInstance.destroy();
+      topicsChartInstance = new Chart(document.getElementById('topicsChart'), {
+        type: 'bar',
+        data: {
+          labels: topicPairs.length ? topicPairs.map(x => x.topic) : ['No mistakes logged'],
+          datasets: [{
+            label: 'Mistakes',
+            data: topicPairs.length ? topicPairs.map(x => x.count) : [0],
+            backgroundColor: '#6366f1',
+            hoverBackgroundColor: '#10b981',
+            borderRadius: 6,
+            barThickness: 20
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // Donut Chart: Error Type Breakdown
+      const errorCounts = ERROR_TYPES.map(t => filteredMistakes.filter(m => m.error === t).length);
+      if (errorChartInstance) errorChartInstance.destroy();
+      errorChartInstance = new Chart(document.getElementById('errorChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ERROR_TYPES,
+          datasets: [{
+            data: errorCounts.some(c => c > 0) ? errorCounts : [1, 0, 0, 0],
+            backgroundColor: errorCounts.some(c => c > 0)
+              ? ['#6366f1', '#f59e0b', '#10b981', '#f43f5e']
+              : ['rgba(148,163,184,0.2)', 'transparent', 'transparent', 'transparent'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, padding: 12, font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // ================== PAPER LOG ==================
+    function renderPapers() {
+      const q = document.getElementById('paperSearch').value.toLowerCase();
+      const filterVal = document.getElementById('paperBoardFilter').value;
+
+      const list = state.papers.filter(p => {
+        const matchBoard = matchesBoardFilter(p.board, filterVal);
+        const matchQ = !q || `${p.board} ${p.module} ${p.series} ${p.grade} ${p.reason}`.toLowerCase().includes(q);
+        return matchBoard && matchQ;
+      }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const tbody = document.getElementById('paperTableBody');
+      const empty = document.getElementById('paperEmpty');
+
+      if (!list.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = list.map(p => {
+        const pct = Math.round((p.raw / p.max) * 100);
+        const pctBadge = pct >= 80
+          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+          : pct >= 60
+            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+            : 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
+
+        const isFurther = FURTHER_BOARDS.includes(p.board);
+        const boardBadge = isFurther
+          ? 'bg-violet-500/15 text-violet-600 dark:text-violet-400'
+          : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400';
+
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">${p.date}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${boardBadge}">${p.board}</span>
+            </td>
+            <td class="py-3.5 px-4 font-medium">${p.module}</td>
+            <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">${p.series}</td>
+            <td class="py-3.5 px-4 text-center text-xs">${p.timed}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs">${p.raw}/${p.max}</td>
+            <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${pctBadge}">${pct}%</span></td>
+            <td class="py-3.5 px-4 text-center font-bold">${p.grade || '—'}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${p.reason}</span></td>
+            <td class="py-3.5 px-4 text-right"><button onclick="deletePaper('${p.id}')" class="text-xs font-medium text-rose-500 hover:underline">Delete</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openPaperModal() {
+      document.getElementById('pDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('paperModal').classList.remove('hidden');
+    }
+
+    function savePaper(e) {
+      e.preventDefault();
+      const raw = parseFloat(document.getElementById('pRaw').value);
+      const max = parseFloat(document.getElementById('pMax').value);
+      if (max <= 0) return;
+
+      state.papers.push({
+        id: 'p_' + Date.now(),
+        date: document.getElementById('pDate').value,
+        board: document.getElementById('pBoard').value,
+        module: document.getElementById('pModule').value,
+        series: document.getElementById('pSeries').value.trim(),
+        timed: document.getElementById('pTimed').value,
+        raw,
+        max,
+        grade: document.getElementById('pGrade').value.trim() || '—',
+        reason: document.getElementById('pReason').value
+      });
+      saveState();
+      document.getElementById('paperForm').reset();
+      closeModal('paperModal');
+      renderPapers();
+      renderDashboard();
+      showToast('Paper logged!');
+    }
+
+    function deletePaper(id) {
+      state.papers = state.papers.filter(p => p.id !== id);
+      saveState();
+      renderPapers();
+      renderDashboard();
+      showToast('Paper deleted');
+    }
+
+    // ================== MISTAKE VAULT ==================
+    function setMistakeStatus(status) {
+      mistakeStatusFilter = status;
+      document.querySelectorAll('.status-pill').forEach(btn => {
+        const active = btn.dataset.status === status;
+        btn.className = `status-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          active
+            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+        }`;
+      });
+      renderMistakes();
+    }
+
+    function errorBadgeClass(err) {
+      if (err === 'Concept Gap') return 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400';
+      if (err === 'Algebra/Arithmetic Slip') return 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+      if (err === 'Misread Question') return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+      return 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
+    }
+
+    function renderMistakes() {
+      const q = document.getElementById('mistakeSearch').value.toLowerCase();
+      const topic = document.getElementById('mistakeTopicFilter').value;
+      const err = document.getElementById('mistakeErrorFilter').value;
+
+      const list = state.mistakes.filter(m => {
+        const matchTopic = topic === 'ALL' || m.topic === topic;
+        const matchErr = err === 'ALL' || m.error === err;
+        const matchStatus = mistakeStatusFilter === 'ALL'
+          || (mistakeStatusFilter === 'FIXED' && m.fixed)
+          || (mistakeStatusFilter === 'UNFIXED' && !m.fixed);
+        const matchQ = !q || `${m.ref} ${m.board} ${m.topic} ${m.wrong} ${m.rule}`.toLowerCase().includes(q);
+        return matchTopic && matchErr && matchStatus && matchQ;
+      });
+
+      const container = document.getElementById('mistakeList');
+      const empty = document.getElementById('mistakeEmpty');
+
+      if (!list.length) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = list.map(m => `
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border ${m.fixed ? 'border-emerald-500/30' : 'border-slate-200/80 dark:border-slate-800'} shadow-sm transition-all flex flex-col justify-between gap-3">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm tracking-tight">${m.ref}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${m.board}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${errorBadgeClass(m.error)}">${m.error}</span>
+            </div>
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${m.topic}</span>
+            </div>
+            <div class="space-y-1.5 text-xs leading-relaxed">
+              <p class="text-slate-600 dark:text-slate-300"><strong class="text-slate-800 dark:text-slate-100">What went wrong:</strong> ${m.wrong}</p>
+              <p class="text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/15"><strong>Rule to remember:</strong> ${m.rule}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold ${m.fixed ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">
+              <input type="checkbox" ${m.fixed ? 'checked' : ''} onchange="toggleMistake('${m.id}')" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+              ${m.fixed ? 'Fixed & Mastered' : 'Mark as Fixed'}
+            </label>
+            <button onclick="deleteMistake('${m.id}')" class="text-xs font-medium text-rose-500 hover:underline">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openMistakeModal() {
+      document.getElementById('mistakeModal').classList.remove('hidden');
+    }
+
+    function saveMistake(e) {
+      e.preventDefault();
+      state.mistakes.unshift({
+        id: 'm_' + Date.now(),
+        ref: document.getElementById('mRef').value.trim(),
+        board: document.getElementById('mBoard').value,
+        topic: document.getElementById('mTopic').value,
+        error: document.getElementById('mError').value,
+        wrong: document.getElementById('mWrong').value.trim(),
+        rule: document.getElementById('mRule').value.trim(),
+        fixed: document.getElementById('mFixed').checked
+      });
+      saveState();
+      document.getElementById('mistakeForm').reset();
+      closeModal('mistakeModal');
+      renderMistakes();
+      renderDashboard();
+      showToast('Mistake logged!');
+    }
+
+    function toggleMistake(id) {
+      const m = state.mistakes.find(x => x.id === id);
+      if (m) {
+        m.fixed = !m.fixed;
+        saveState();
+        renderMistakes();
+        renderDashboard();
+      }
+    }
+
+    function deleteMistake(id) {
+      state.mistakes = state.mistakes.filter(m => m.id !== id);
+      saveState();
+      renderMistakes();
+      renderDashboard();
+      showToast('Mistake deleted');
+    }
+
+    // ================== AI PROMPT LAB ==================
+    function renderPrompts() {
+      document.getElementById('promptGrid').innerHTML = AI_PROMPTS.map((p, idx) => `
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4 hover:border-indigo-500/40 transition-all">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold tracking-tight">${p.title}</h3>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">${p.badge}</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${p.desc}</p>
+            <pre class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-mono leading-relaxed">${p.text}</pre>
+          </div>
+          <button onclick="copyPrompt(${idx})" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-all shadow-md shadow-indigo-500/15">
+            Copy Prompt
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function copyPrompt(idx) {
+      const ta = document.createElement('textarea');
+      ta.value = AI_PROMPTS[idx].text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied!');
+      } catch (e) {
+        showToast('Copy failed — select manually');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ================== EXPORT / IMPORT / RESET ==================
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `apexmaths-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported!');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.papers) && Array.isArray(parsed.mistakes)) {
+            state = parsed;
+            saveState();
+            renderDashboard();
+            renderPapers();
+            renderMistakes();
+            showToast('Backup imported!');
+          } else {
+            showToast('Invalid JSON format');
+          }
+        } catch (err) {
+          showToast('Could not read JSON');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetSampleData() {
+      state = {
+        papers: JSON.parse(JSON.stringify(SAMPLE_PAPERS)),
+        mistakes: JSON.parse(JSON.stringify(SAMPLE_MISTAKES))
+      };
+      saveState();
+      renderDashboard();
+      renderPapers();
+      renderMistakes();
+      showToast('Sample data restored!');
+    }
+
+    function openConfirmClear() { document.getElementById('clearModal').classList.remove('hidden'); }
+    function confirmClearAll() {
+      state = { papers: [], mistakes: [] };
+      saveState();
+      closeModal('clearModal');
+      renderDashboard();
+      renderPapers();
+      renderMistakes();
+      showToast('All data cleared');
+    }
+
+    // ================== HELPERS ==================
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // ================== BOOTSTRAP ==================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populateDropdowns();
+      setMistakeStatus('ALL');
+
+      const savedTheme = localStorage.getItem('apexmaths_theme');
+      applyTheme(savedTheme ? savedTheme === 'dark' : true);
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      document.querySelectorAll('.nav-btn, .nav-btn-m').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      checkExistingSession();
+    });
+  </script>
+</body>
+</html>
