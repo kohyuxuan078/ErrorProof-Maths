@@ -519,10 +519,10 @@
   <script>
     // ================== SUPABASE CONFIGURATION ==================
     // Replace these placeholders with your real Supabase Project URL & Publishable (anon) Key
-    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+    const SUPABASE_URL = 'https://imaoodommyapqtxjtcmy.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_53Vo_z1NTAqdHlqgEh-LNg_QBtOKWUM';
 
-    const isDemoMode = SUPABASE_URL === 'YOUR_SUPABASE_URL' || SUPABASE_ANON_KEY === 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+    const isDemoMode = SUPABASE_URL === 'https://imaoodommyapqtxjtcmy.supabase.co' || SUPABASE_ANON_KEY === ''sb_publishable_53Vo_z1NTAqdHlqgEh-LNg_QBtOKWUM
     let supabaseClient = null;
     if (!isDemoMode && window.supabase) {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
